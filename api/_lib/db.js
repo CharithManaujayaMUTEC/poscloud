@@ -18,7 +18,7 @@ export const runInTenant = (prefix, fn) => als.run({ prefix }, fn)
 export const currentPrefix = () => als.getStore()?.prefix || null
 
 const NAMES = [...TENANT_TABLES].sort((a, b) => b.length - a.length).join('|')
-const TABLE_RE = new RegExp(`\b(FROM|JOIN|INTO|UPDATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|REFERENCES)(\s+)(${NAMES})\b`, 'gi')
+const TABLE_RE = new RegExp(String.raw`\b(FROM|JOIN|INTO|UPDATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|REFERENCES)(\s+)(${NAMES})\b`, 'gi')
 export const rewriteTables = (sql, prefix) => (prefix ? sql.replace(TABLE_RE, (_, kw, sp, t) => `${kw}${sp}${prefix}${t}`) : sql)
 
 let pool

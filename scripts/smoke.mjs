@@ -42,9 +42,9 @@ ok(brA.length === 1, 'first branch provisioned')
 
 // POS sale through the sync API
 const sale = await call('POST', 'sync/push', { branchId: brA[0].id, deviceId: 'd1', ops: [
-  { opId: crypto.randomUUID(), type: 'stock_receive', payload: { productId: prod.d.id, qty: 50, receivedDate: '2026-01-01' }, createdAt: new Date().toISOString() },
+  { opId: crypto.randomUUID(), type: 'stock.receive', payload: { id: crypto.randomUUID(), productId: prod.d.id, qty: 50, receivedDate: '2026-01-01' }, createdAt: new Date().toISOString() },
 ] }, TA)
-ok(sale.status === 200, 'sync push works in tenant context: ' + JSON.stringify(sale.d).slice(0, 120))
+ok(sale.status === 200 && sale.d.results[0]?.ok === true, 'sync push works in tenant context: ' + JSON.stringify(sale.d).slice(0, 120))
 ok((await call('GET', 'reports/summary', undefined, TA)).status === 200, 'reports summary')
 
 // plan feature gating: starter has finance=false
