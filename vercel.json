@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/app/((?!assets/).*)", "destination": "/app/index.html" },
+    { "source": "/((?!api/|app/|assets/).*)", "destination": "/index.html" }
+  ],
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 3 * * *" }]
+}
