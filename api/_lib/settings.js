@@ -100,6 +100,9 @@ export const DEFAULTS = {
         { icon: 'trend', title: 'Sales & profit analytics', text: 'Daily and monthly sales, best sellers, busiest hours, cashier and branch comparisons and true profit.' },
         { icon: 'wallet', title: 'Expenses & recurring costs', text: 'Track rent, salaries and bills - recurring monthly costs post themselves so profit is always right.' },
         { icon: 'shield', title: 'Roles & activity log', text: 'Give every user exactly the access they need and see who did what, and when.' },
+        { icon: 'receipt', title: 'Your own branding', text: 'Add your logo, brand colour and page background, and design your receipts and shift reports with your own header, footer and paper size.' },
+        { icon: 'store', title: 'Multiple branches', text: 'Run several shops from one account, switch branches in a tap and compare their sales and stock side by side.' },
+        { icon: 'barcode', title: 'Barcodes & labels', text: 'Scan to sell, print product barcode labels and keep your catalogue tidy with categories, prices and units.' },
       ],
     },
     steps: {
