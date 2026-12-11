@@ -159,6 +159,16 @@ export default function Settings() {
           <div className="a-row2"><Field label="Badge"><input {...bind('hero.badge')} /></Field><Field label="Highlighted phrase (inside the title)"><input {...bind('hero.highlight')} /></Field></div>
           <Field label="Title"><input {...bind('hero.title')} /></Field><Field label="Subtitle"><textarea rows={2} {...bind('hero.subtitle')} /></Field>
           <div className="a-row2"><Field label="Primary button"><input {...bind('hero.primaryCta')} /></Field><Field label="Secondary button"><input {...bind('hero.secondaryCta')} /></Field></div>
+          <Field label="Hero bullet points (one per line)"><textarea rows={3} value={(g('hero.points') || []).join('\n')} onChange={(e) => set('hero.points', e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))} /></Field>
+          <Field label="Hero picture (optional - leave empty to use the built-in shop illustration)">
+            <div className="gap">{g('hero.image') && <img src={g('hero.image')} alt="" style={{ height: 60, borderRadius: 8 }} />}
+              <input type="file" accept="image/*" onChange={(e) => pickFile(e, 'hero.image', 900)} />
+              {g('hero.image') && <button type="button" className="a-btn sm bad" onClick={() => set('hero.image', '')}>Remove</button>}</div>
+          </Field>
+          <h3 className="mt">“No developer needed” section</h3>
+          <div className="a-row2"><Field label="Eyebrow"><input {...bind('nodev.eyebrow')} /></Field><Field label="Highlighted phrase"><input {...bind('nodev.highlight')} /></Field></div>
+          <Field label="Title"><input {...bind('nodev.title')} /></Field><Field label="Text"><textarea rows={2} {...bind('nodev.text')} /></Field>
+          <ListEditor items={g('nodev.items') || []} onChange={(v) => set('nodev.items', v)} fields={[['icon', 'Icon', 'icon'], ['title', 'Title'], ['text', 'Text', 'area']]} blank={{ icon: 'cart', title: '', text: '' }} addLabel="+ Add card" />
           <h3 className="mt">“Trusted by” strip</h3>
           <div className="a-row2"><Field label="Label"><input {...bind('trust.label')} /></Field><Field label="Names (comma separated)"><input value={(g('trust.names') || []).join(', ')} onChange={(e) => set('trust.names', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} /></Field></div>
           <h3 className="mt">Stats section</h3>

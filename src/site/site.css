@@ -121,3 +121,17 @@ button, input, textarea, select { font: inherit; }
   .hero-in, .stats, .feat, .fgrid { grid-template-columns: 1fr; } .hero-in { padding: 38px 24px; } .stats { padding: 30px 22px; }
   .pcard.pop { transform: none; } .ftr .cols { grid-template-columns: 1fr 1fr; } .mock-float { display: none; } .two { grid-template-columns: 1fr; }
 }
+
+/* hero illustration, points, no-developer section */
+.shop-svg, .hero-img { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.45)); }
+.hero-img { border-radius: 22px; object-fit: cover; max-height: 420px; }
+.hero-points { list-style: none; padding: 0; margin: -6px 0 26px; display: grid; gap: 9px; }
+.hero-points li { position: relative; padding-left: 28px; color: #e4e1ff; font-weight: 600; font-size: 15px; }
+.hero-points li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12px; display: grid; place-items: center; }
+.nodev-head { text-align: center; max-width: 720px; margin: 0 auto 30px; } .nodev-head .sec-sub { margin-top: 10px; }
+.nodev-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.nodev-card { background: var(--soft); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.nodev-card small { color: var(--brand); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.nodev-card b { font-size: 19px; } .nodev-card span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+@media (max-width: 980px) { .nodev-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .nodev-grid { grid-template-columns: 1fr; } }

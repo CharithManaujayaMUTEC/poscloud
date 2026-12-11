@@ -75,6 +75,18 @@ export const DEFAULTS = {
       title: 'Run your shop from one smart POS.', highlight: 'smart POS',
       subtitle: 'Sell by weight or piece, track stock and expiry, manage cashier shifts and see your profit - across every branch, even when the internet drops.',
       primaryCta: 'Start free trial', secondaryCta: 'See pricing',
+      points: ['No developer or IT team needed', 'Pick a plan, add your shop details, and you are online', 'Keeps selling offline and syncs when the internet is back'],
+      image: '',
+    },
+    nodev: {
+      eyebrow: 'No software developer needed', title: 'Your own POS, live in minutes', highlight: 'live in minutes',
+      text: 'You do not need to hire anyone, install servers or buy special software. Subscribe, enter your shop details and start billing from any phone, tablet or computer.',
+      items: [
+        { icon: 'store', title: 'Buy a plan', text: 'Choose the plan that fits your shop and pay online or by bank transfer.' },
+        { icon: 'users', title: 'Add your details', text: 'Enter your business name, products and staff. Your private workspace is created for you.' },
+        { icon: 'cart', title: 'You are online', text: 'Sign in from any device and start selling straight away. Nothing to install or maintain.' },
+        { icon: 'leaf', title: 'Works offline too', text: 'Lost the internet or power? Keep billing; everything syncs automatically when you reconnect.' },
+      ],
     },
     trust: { label: 'Trusted by', names: [] },
     stats: { title: '', highlight: '', text: '', button: 'See how it works', items: [] },

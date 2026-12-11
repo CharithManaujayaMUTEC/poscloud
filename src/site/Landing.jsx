@@ -96,12 +96,56 @@ export function Pricing({ compact }) {
   )
 }
 
+function ShopIllustration() {
+  const f = (c) => ({ fill: c })
+  const stripes = [0, 1, 2, 3, 4, 5, 6, 7]
+  return (
+    <svg className="shop-svg" viewBox="0 0 520 420" role="img" aria-label="A shop with a point of sale counter">
+      <ellipse cx="260" cy="392" rx="230" ry="14" style={f('rgba(0,0,0,.28)')} />
+      <rect x="70" y="140" width="380" height="250" rx="14" style={f('#f4f1ff')} />
+      <rect x="70" y="140" width="380" height="250" rx="14" style={{ fill: 'none', stroke: '#d9d2fb', strokeWidth: 2 }} />
+      {stripes.map((i) => (
+        <g key={i}>
+          <rect x={60 + i * 50} y="92" width="50" height="52" style={f(i % 2 ? '#ffffff' : 'var(--brand)')} />
+          <path d={`M${60 + i * 50} 144 a25 25 0 0 0 50 0z`} style={f(i % 2 ? '#ffffff' : 'var(--brand)')} />
+        </g>
+      ))}
+      <rect x="60" y="80" width="400" height="16" rx="8" style={f('#2a1f6e')} />
+      <rect x="200" y="36" width="120" height="34" rx="10" style={f('#2a1f6e')} />
+      <text x="260" y="59" textAnchor="middle" style={{ fill: '#fff', font: '800 17px Plus Jakarta Sans, sans-serif', letterSpacing: '.12em' }}>OPEN</text>
+      {/* shelves with jars */}
+      <rect x="96" y="190" width="150" height="150" rx="10" style={f('#ffffff')} />
+      {[0, 1].map((r) => (
+        <g key={r}>
+          <rect x="104" y={236 + r * 62} width="134" height="6" rx="3" style={f('#cfc6f7')} />
+          {['#e8590c', '#2f9e44', '#f59f00', '#c92a2a', '#6d3ff2'].map((c, i) => (
+            <g key={c}><rect x={110 + i * 26} y={206 + r * 62} width="20" height="30" rx="5" style={f(c)} /><rect x={113 + i * 26} y={201 + r * 62} width="14" height="7" rx="2" style={f('#2a1f6e')} /></g>
+          ))}
+        </g>
+      ))}
+      {/* counter + POS terminal */}
+      <rect x="270" y="290" width="160" height="100" rx="8" style={f('#2a1f6e')} />
+      <rect x="262" y="280" width="176" height="16" rx="8" style={f('#6d3ff2')} />
+      <rect x="318" y="206" width="84" height="64" rx="8" style={f('#14122e')} />
+      <rect x="324" y="212" width="72" height="46" rx="4" style={f('#ffffff')} />
+      <rect x="330" y="220" width="40" height="5" rx="2.5" style={f('#cfc6f7')} />
+      <rect x="330" y="231" width="58" height="5" rx="2.5" style={f('#e6e1fb')} />
+      <rect x="330" y="242" width="30" height="8" rx="3" style={f('var(--brand)')} />
+      <path d="M352 270h16l6 10h-28z" style={f('#14122e')} />
+      <rect x="284" y="262" width="22" height="18" rx="3" style={f('#f59f00')} />
+      {/* sacks at the front */}
+      <path d="M96 392c-10-28-6-52 14-62 8 6 24 6 32 0 20 10 24 34 14 62z" style={f('#e9c98e')} />
+      <path d="M150 392c-8-22-4-42 12-50 7 5 19 5 26 0 16 8 19 28 11 50z" style={f('#d7b072')} />
+      <circle cx="458" cy="150" r="5" style={f('#a78bff')} /><circle cx="52" cy="210" r="4" style={f('#a78bff')} />
+    </svg>
+  )
+}
+
 export default function Landing() {
   const { cfg, error } = useSite()
   if (error) return <div className="wrap" style={{ padding: 60 }}><div className="alert bad">{error}</div></div>
   if (!cfg) return <div className="wrap" style={{ padding: 60, color: '#888' }}>Loading…</div>
   const s = cfg.site
-  const bars = [38, 62, 48, 80, 58, 92, 70]
   return (
     <>
       <Header />
@@ -112,22 +156,16 @@ export default function Landing() {
               <span className="badge">{s.hero.badge}</span>
               <h1><Highlight text={s.hero.title} phrase={s.hero.highlight} /></h1>
               <p>{s.hero.subtitle}</p>
+              {s.hero.points?.length > 0 && <ul className="hero-points">{s.hero.points.map((x) => <li key={x}>{x}</li>)}</ul>}
               <div className="row">
                 {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary lg">{s.hero.primaryCta}</Link>}
                 <a href="#pricing" className="sbtn ghost-light lg">{s.hero.secondaryCta}</a>
               </div>
             </div>
             <div className="mock">
-              <div className="mock-win">
-                <div className="mock-bar"><i /><i /><i /></div>
-                <div className="mock-grid">
-                  <div className="mock-card"><small>Sell</small><b>Weight & piece</b></div>
-                  <div className="mock-card"><small>Track</small><b>Stock & expiry</b></div>
-                  <div className="mock-card"><small>Know</small><b>Daily profit</b></div>
-                </div>
-                <div className="mock-bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
-              </div>
-              <div className="mock-float" style={{ left: -18, bottom: 24 }}><small>Offline mode</small>Sales saved · syncing</div>
+              {s.hero.image ? <img className="hero-img" src={s.hero.image} alt="" /> : <ShopIllustration />}
+              <div className="mock-float" style={{ left: -12, bottom: 18 }}><small>Offline mode</small>Sales saved · syncing</div>
+              <div className="mock-float" style={{ right: -6, top: 4 }}><small>Setup</small>Online in minutes</div>
             </div>
           </div>
         </section>
@@ -142,6 +180,19 @@ export default function Landing() {
           </div>
           <div className="stat-cards">{s.stats.items.slice(0, 4).map((i) => <div key={i.label} className="stat-card"><b>{i.value}</b><small>{i.label}</small></div>)}</div>
         </section>}
+
+        {s.nodev?.items?.length > 0 && (
+          <section className="sec" id="nodev">
+            <div className="nodev-head">
+              <span className="eyebrow"><i />{s.nodev.eyebrow}</span>
+              <h2 className="sec-title"><Highlight text={s.nodev.title} phrase={s.nodev.highlight} /></h2>
+              <p className="sec-sub">{s.nodev.text}</p>
+            </div>
+            <div className="nodev-grid">{s.nodev.items.map((x, i) => (
+              <div className="nodev-card" key={x.title}><div className="fico"><Icon name={x.icon} size={24} /></div><small>Step {i + 1}</small><b>{x.title}</b><span>{x.text}</span></div>
+            ))}</div>
+          </section>
+        )}
 
         <section className="sec" id="pricing">
           <h2 className="sec-title">{s.pricing.title}</h2>
