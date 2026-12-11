@@ -1,3 +1,4 @@
+import { verifyGoogle } from '../_lib/google.js'
 import bcrypt from 'bcryptjs'
 import { rawQuery, rawTx, runInTenant, ensureTenantSchema, dropTenantTables, query, uid, withLock } from '../_lib/db.js'
 import { HttpError, signAdminToken, signToken } from '../_lib/auth.js'
@@ -50,6 +51,18 @@ route('POST', 'admin/auth/login', { public: true }, async ({ body, req }) => {
   if (!a.active) throw new HttpError(403, 'This account is disabled')
   await rawQuery('UPDATE admins SET last_login = NOW(3) WHERE id = $1', [a.id])
   await adminLog({ ...a, ip: clientIp(req) }, 'auth.login', `${a.name} signed in`)
+  return { token: await signAdminToken(a.id), admin: adminOut(a) }
+})
+route('POST', 'admin/auth/google', { public: true }, async ({ body, req }) => {
+  const g = await verifyGoogle(body.credential)
+  const a = (await rawQuery('SELECT * FROM admins WHERE email = $1', [g.email])).rows[0]
+  if (!a) {
+    await adminLog({ ip: clientIp(req) }, 'auth.failed', `Google sign-in for unknown admin ${g.email}`)
+    throw new HttpError(401, 'No administrator account uses this Google email')
+  }
+  if (!a.active) throw new HttpError(403, 'This account is disabled')
+  await rawQuery('UPDATE admins SET last_login = NOW(3) WHERE id = $1', [a.id])
+  await adminLog({ ...a, ip: clientIp(req) }, 'auth.login', `${a.name} signed in with Google`)
   return { token: await signAdminToken(a.id), admin: adminOut(a) }
 })
 route('GET', 'admin/auth/me', A, async ({ admin }) => ({ admin: adminOut(admin) }))
@@ -302,7 +315,7 @@ route('POST', 'admin/tenants/:id/invoice', A, async ({ admin, params, body }) =>
 })
 
 // ---------- settings (general, billing, payments, email, notifications, website) ----------
-const SECTIONS = ['general', 'billing', 'payments', 'email', 'notifications', 'site']
+const SECTIONS = ['general', 'billing', 'payments', 'email', 'notifications', 'google', 'site']
 route('GET', 'admin/settings', OWNER, async ({ req }) => {
   const s = await getSettings()
   const out = {}

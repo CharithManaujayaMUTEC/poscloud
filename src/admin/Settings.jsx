@@ -3,7 +3,7 @@ import { useAdmin } from './AdminApp.jsx'
 import { Head, Alert, Field, Check, Pill, setIn, getIn, fmtDT } from './ui.jsx'
 import { fileToDataUrl } from '../shared/http.js'
 
-const TABS = [['general', 'General & branding'], ['payments', 'Payments'], ['email', 'Email (SMTP)'], ['notifications', 'Notifications'], ['billing', 'Billing rules'], ['site', 'Website content']]
+const TABS = [['general', 'General & branding'], ['payments', 'Payments'], ['email', 'Email (SMTP)'], ['notifications', 'Notifications'], ['billing', 'Billing rules'], ['google', 'Google sign-in'], ['site', 'Website content']]
 const ICONS = ['cart', 'boxes', 'clock', 'trend', 'wallet', 'shield', 'store', 'chart', 'users', 'barcode', 'receipt', 'leaf']
 const EVENT_LABELS = {
   signup: ['New sign-up', 'Someone registers a business'], payment_received: ['Payment received', 'An invoice is paid'],
@@ -105,6 +105,13 @@ export default function Settings() {
           <div className="a-row2"><Field label="Bank"><input {...bind('bank.bankName')} /></Field><Field label="Account name"><input {...bind('bank.accountName')} /></Field></div>
           <div className="a-row2"><Field label="Account number"><input {...bind('bank.accountNumber')} /></Field><Field label="Branch"><input {...bind('bank.branch')} /></Field></div>
           <Field label="Instructions shown to the customer"><textarea rows={3} {...bind('bank.instructions')} /></Field>
+        </>}
+
+        {tab === 'google' && <>
+          <h2>Sign in with Google</h2>
+          <Check checked={g('enabled')} onChange={(v) => set('enabled', v)}>Enable Google sign-in (admin login, business owner login, sign-up form)</Check>
+          <Field label="Google OAuth client ID" hint="Looks like 1234-abc.apps.googleusercontent.com. It is public, so it is not masked."><input {...bind('clientId')} placeholder="xxxxxxxx.apps.googleusercontent.com" /></Field>
+          <Alert kind="info">In Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID → <b>Web application</b>. Add <b>{window.location.origin}</b> under "Authorized JavaScript origins" (add your custom domain too). No redirect URI or client secret is needed. Admins match by their admin email; business owners match by the email they registered with.</Alert>
         </>}
 
         {tab === 'email' && <>

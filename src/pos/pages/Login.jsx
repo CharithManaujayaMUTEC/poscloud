@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth.jsx'
 import { Field, Banner } from '../components/ui.jsx'
 import { BrandMark } from '../components/Layout.jsx'
 import Icon from '../components/Icon.jsx'
+import GoogleButton, { OrDivider } from '../../shared/GoogleButton.jsx'
 
 export default function Login() {
   const { saveSession } = useAuth()
@@ -11,10 +12,11 @@ export default function Login() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [site, setSite] = useState({ siteName: 'POS' })
+  const [gid, setGid] = useState('')
   const up = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   useEffect(() => {
-    api.get('site/config', { auth: false }).then((c) => setSite(c.general)).catch(() => {})
+    api.get('site/config', { auth: false }).then((c) => { setSite(c.general); setGid(c.google?.clientId || '') }).catch(() => {})
   }, [])
 
   async function submit(e) {
@@ -29,6 +31,17 @@ export default function Login() {
       setErr(e2 instanceof NetworkError ? 'No connection. The first sign-in on a device needs internet.' : e2.message)
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function viaGoogle(credential) {
+    setErr('')
+    try {
+      const res = await api.post('auth/google', { credential, workspace: f.workspace }, { auth: false })
+      localStorage.setItem('pos.workspace', res.business.workspace)
+      saveSession(res.token, res.user, { subscription: res.subscription, business: res.business })
+    } catch (e2) {
+      setErr(e2 instanceof NetworkError ? 'No connection. The first sign-in on a device needs internet.' : e2.message)
     }
   }
 
@@ -58,6 +71,7 @@ export default function Login() {
           <Field label="Password"><input required type="password" value={f.password} onChange={up('password')} /></Field>
           {err && <Banner kind="bad">{err}</Banner>}
           <button className="btn primary block lg" disabled={busy}>{busy ? 'Please wait…' : 'Sign in'}</button>
+          {gid && <><OrDivider /><GoogleButton clientId={gid} onCredential={viaGoogle} /><p className="muted sm center" style={{ margin: '8px 0 0' }}>Business owners: use the Google account you registered with.</p></>}
           <p className="muted sm center" style={{ marginTop: 14 }}>New here? <a href="/signup">Create a workspace</a></p>
         </form>
       </section>

@@ -67,6 +67,7 @@ export const DEFAULTS = {
   },
   email: { enabled: false, host: '', port: 587, secure: false, user: '', pass: '', fromName: '', fromEmail: '' },
   notifications: { adminEmails: '', reminderDays: '7,3,1', events: T },
+  google: { enabled: false, clientId: '' },
   security: { jwtSecret: '' },
   site: {
     hero: {

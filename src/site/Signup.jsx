@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSite } from './SiteContext.jsx'
 import { Logo } from './Landing.jsx'
 import { publicApi, money } from '../shared/http.js'
+import GoogleButton, { OrDivider } from '../shared/GoogleButton.jsx'
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
 
@@ -25,6 +26,10 @@ export default function Signup() {
     return () => clearTimeout(t)
   }, [f.workspace])
 
+  async function fromGoogle(credential) {
+    try { const g = await publicApi.post('site/google/profile', { credential }); setF((x) => ({ ...x, email: g.email, ownerName: x.ownerName || g.name })) }
+    catch (e2) { setErr(e2.message) }
+  }
   const plan = useMemo(() => cfg?.plans.find((p) => p.id === f.planId), [cfg, f.planId])
   if (!cfg) return <div className="wrap" style={{ padding: 60 }}>Loading…</div>
   const sym = cfg.general.currencySymbol
@@ -57,6 +62,7 @@ export default function Signup() {
             <div className="fcard">
               <h2 style={{ marginBottom: 6 }}>Create your workspace</h2>
               <p style={{ color: 'var(--muted)', marginTop: 0 }}>It takes about two minutes.</p>
+              {cfg.google?.enabled && <><GoogleButton clientId={cfg.google.clientId} onCredential={fromGoogle} text="continue_with" /><small style={{ display: 'block', textAlign: 'center', color: 'var(--muted)' }}>Fills in your name and email. You can also use it to sign in later.</small><OrDivider /></>}
               <div className="two">
                 <label className="fld"><span>Business name</span><input required value={f.businessName} onChange={(e) => {
                   const v = e.target.value

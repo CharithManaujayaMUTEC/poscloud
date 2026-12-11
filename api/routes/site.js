@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import { verifyGoogle } from '../_lib/google.js'
 import { rawQuery, runInTenant, ensureTenantSchema, query, uid } from '../_lib/db.js'
 import { HttpError, loadUser, signToken } from '../_lib/auth.js'
 import { route, need, nullable, isEmail, log } from '../_lib/router.js'
@@ -31,6 +32,7 @@ route('GET', 'site/config', { public: true }, async () => {
     },
     billing: { taxPercent: s.billing.taxPercent, taxLabel: s.billing.taxLabel },
     payments: { payhere: !!(s.payments.payhere.enabled && s.payments.payhere.merchantId && s.payments.payhere.merchantSecret), bank: !!s.payments.bank.enabled },
+    google: { enabled: !!(s.google.enabled && s.google.clientId), clientId: s.google.enabled ? s.google.clientId : '' },
     site: s.site,
     plans: await activePlans(),
   }
@@ -182,6 +184,35 @@ route('POST', 'auth/login', { public: true }, async ({ body, req }) => {
     await query('UPDATE users SET last_login = now() WHERE id = $1', [u.id])
     const me = await loadUser(u.id, entry.plan)
     await log({ ...me, ip }, { action: 'auth.login', entity: 'user', entityId: u.id, branchId: me.branchId, summary: `${me.fullName} signed in` })
+    await rawQuery('UPDATE tenants SET last_login_at = NOW(3) WHERE id = $1', [t.id])
+    return { token: await signToken(u.id, t.id), user: { ...me, tenantId: t.id }, subscription: sub, business: { name: t.business_name, workspace: t.slug } }
+  })
+})
+
+route('POST', 'site/google/profile', { public: true }, async ({ body }) => {
+  const g = await verifyGoogle(body.credential)
+  return { email: g.email, name: g.name }
+})
+
+// Business owners can sign in with the Google account whose email they registered with.
+route('POST', 'auth/google', { public: true }, async ({ body, req }) => {
+  const g = await verifyGoogle(body.credential)
+  const slug = String(body.workspace || '').trim().toLowerCase()
+  const found = (await rawQuery(
+    `SELECT * FROM tenants WHERE owner_email = $1 AND provisioned = 1 ${slug ? 'AND slug = $2' : ''}`, slug ? [g.email, slug] : [g.email])).rows
+  if (!found.length) throw new HttpError(401, 'No workspace is registered with this Google email. Sign in with your workspace code instead.')
+  if (found.length > 1) throw new HttpError(409, 'This email owns several workspaces. Enter the workspace code, then use Google again.', { workspaces: found.map((x) => x.slug) })
+  const t = found[0]
+  const entry = await getTenant(t.id)
+  const sub = await subscriptionState(entry.t, entry.plan)
+  if (sub.state === 'suspended') throw new HttpError(403, sub.message)
+  return runInTenant(t.prefix, async () => {
+    await ensureTenantSchema(t.prefix)
+    const u = (await query("SELECT id, active FROM users WHERE username = 'owner'")).rows[0]
+    if (!u || !u.active) throw new HttpError(403, 'The owner account is disabled')
+    await query('UPDATE users SET last_login = now() WHERE id = $1', [u.id])
+    const me = await loadUser(u.id, entry.plan)
+    await log({ ...me, ip: clientIp(req) }, { action: 'auth.login', entity: 'user', entityId: u.id, branchId: me.branchId, summary: `${me.fullName} signed in with Google` })
     await rawQuery('UPDATE tenants SET last_login_at = NOW(3) WHERE id = $1', [t.id])
     return { token: await signToken(u.id, t.id), user: { ...me, tenantId: t.id }, subscription: sub, business: { name: t.business_name, workspace: t.slug } }
   })

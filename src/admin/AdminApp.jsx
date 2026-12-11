@@ -9,6 +9,7 @@ import Dashboard from './Dashboard.jsx'
 import { Businesses, BusinessDetail } from './Businesses.jsx'
 import { Plans, Invoices, Messages, Staff, Logs } from './Pages.jsx'
 import Settings from './Settings.jsx'
+import GoogleButton, { OrDivider } from '../shared/GoogleButton.jsx'
 
 const Ctx = createContext(null)
 export const useAdmin = () => useContext(Ctx)
@@ -16,6 +17,12 @@ export const useAdmin = () => useContext(Ctx)
 const KEY = 'admin.token'
 
 function AuthScreen({ needsSetup, onDone }) {
+  const [gid, setGid] = useState('')
+  useEffect(() => { publicApi.get('site/config').then((c) => setGid(c.google?.clientId || '')).catch(() => {}) }, [])
+  async function viaGoogle(credential) {
+    setErr('')
+    try { const r = await publicApi.post('admin/auth/google', { credential }); localStorage.setItem(KEY, r.token); onDone(r.admin) } catch (x) { setErr(x.message) }
+  }
   const [f, setF] = useState({ name: '', email: '', password: '', siteName: '' })
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,6 +43,7 @@ function AuthScreen({ needsSetup, onDone }) {
       <Field label="Password" hint={needsSetup ? 'At least 8 characters' : undefined}><input required type="password" minLength={needsSetup ? 8 : 1} value={f.password} onChange={up('password')} /></Field>
       <Alert kind="bad">{err}</Alert>
       <button className="a-btn pri" style={{ width: '100%' }} disabled={busy}>{busy ? 'Please wait…' : needsSetup ? 'Create & continue' : 'Sign in'}</button>
+      {!needsSetup && gid && <><OrDivider /><GoogleButton clientId={gid} onCredential={viaGoogle} /></>}
       <p className="sm muted" style={{ textAlign: 'center' }}><a href="/">← Back to website</a></p>
     </form></div></div>
   )
