@@ -159,3 +159,9 @@ button, input, textarea, select { font: inherit; }
 .nodev-card span { font-size: 14px; }
 @media (max-width: 900px) { .feat { grid-template-columns: 1fr; } .feat-photo { display: none; } .flist { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .photos { grid-template-columns: 1fr; } .ph-card { aspect-ratio: 16 / 9; } .flist { grid-template-columns: 1fr 1fr; gap: 10px; } .fitem { padding: 14px; } }
+
+/* fixes: header strip, CTA spacing, login arrow */
+.hdr { background: #fff; padding: 14px 0 12px; }
+.flip { transform: scaleX(-1); }
+.cta h2 { margin: 0 0 26px; } .cta h2:has(+ p) { margin-bottom: 0; }
+.cta .sbtn { margin-top: 0; }
