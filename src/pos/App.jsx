@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './lib/auth.jsx'
 import Layout from './components/Layout.jsx'
 import Login from './pages/Login.jsx'
+import Branding from './pages/Branding.jsx'
 import POS from './pages/POS.jsx'
 import Orders from './pages/Orders.jsx'
 import Products from './pages/Products.jsx'
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/roles" element={<Guard perm="roles.manage"><Roles /></Guard>} />
             <Route path="/branches" element={<Guard perm="branches.manage"><Branches /></Guard>} />
             <Route path="/dashboard" element={<Guard perm="reports.view"><Dashboard /></Guard>} />
+            <Route path="/branding" element={<Guard perm="branding.manage"><Branding /></Guard>} />
             <Route path="/billing" element={<Guard perm="billing.manage"><Billing /></Guard>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>

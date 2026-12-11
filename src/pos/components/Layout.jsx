@@ -7,6 +7,7 @@ import { ExpiryBell, ExpiryBanner } from './ExpiryBell.jsx'
 import { ShiftChip } from './ShiftPanel.jsx'
 import { api } from '../lib/api.js'
 import { db } from '../lib/db.js'
+import { useBranding, refreshBranding } from '../lib/branding.js'
 
 const NAV = [
   { to: '/pos', label: 'POS', icon: 'cart', perm: ['pos.sell'] },
@@ -23,6 +24,7 @@ const NAV = [
   { to: '/roles', label: 'Access', icon: 'shield', perm: ['roles.manage'], group: 'Admin' },
   { to: '/branches', label: 'Branches', icon: 'store', perm: ['branches.manage'], group: 'Admin' },
   { to: '/logs', label: 'Activity', icon: 'log', perm: ['logs.view'], group: 'Admin' },
+  { to: '/branding', label: 'Branding', icon: 'leaf', perm: ['branding.manage'], group: 'Admin' },
   { to: '/billing', label: 'Subscription', icon: 'card', perm: ['billing.manage'], group: 'Admin' },
 ]
 
@@ -39,12 +41,16 @@ function SyncBadge() {
 }
 
 export function BrandMark() {
+  const b = useBranding()
+  if (b.logo) return <img className="brand-logo-img" src={b.logo} alt="" />
   return <span className="logo"><Icon name="leaf" size={22} strokeWidth={2} /></span>
 }
 
 export default function Layout({ children }) {
   const { user, canAny, branch, branches, setBranchId, logout, subscription } = useAuth()
-  const business = localStorage.getItem('pos.business') || 'POS'
+  const brand = useBranding()
+  const business = brand.name || localStorage.getItem('pos.business') || 'POS'
+  useEffect(() => { refreshBranding() }, [user?.id])
   const s = useSyncState()
   const [failedWhy, setFailedWhy] = useState([])
   useEffect(() => {

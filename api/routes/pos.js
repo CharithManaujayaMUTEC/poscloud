@@ -31,6 +31,56 @@ route('POST', 'auth/logout', { exempt: true }, async ({ user }) => {
 })
 
 
+// ---------- branding & content (per business) ----------
+const BRAND_DEFAULTS = {
+  name: '', tagline: '', logo: '', address: '', phone: '', email: '', website: '', taxId: '',
+  color: '#2f8a4f',
+  background: { mode: 'pattern', color: '#f8f4ec', image: '' }, // pattern | plain | color | image
+  receipt: {
+    paper: '80', showLogo: true, showName: true, showTagline: false, showBranch: true, showAddress: true, showPhone: true,
+    showEmail: false, showTaxId: false, showCashier: true, header: '', footer: 'Thank you! Come again.',
+  },
+  documents: { note: '' }, // printed on shift reports and other documents
+}
+const HEX = /^#[0-9a-fA-F]{6}$/
+const txt = (v, n) => String(v ?? '').trim().slice(0, n)
+function cleanBranding(b, fallbackName) {
+  const r = b.receipt || {}
+  const bg = b.background || {}
+  const img = (v, max) => { const x = String(v || ''); if (x && !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(x)) throw new HttpError(400, 'Images must be PNG, JPG, WebP or GIF'); if (x.length > max) throw new HttpError(400, 'Image is too large'); return x }
+  const bool = (v, d) => (v === undefined ? d : !!v)
+  const D = BRAND_DEFAULTS.receipt
+  return {
+    name: txt(b.name, 80) || fallbackName, tagline: txt(b.tagline, 120), logo: img(b.logo, 400000),
+    address: txt(b.address, 200), phone: txt(b.phone, 40), email: txt(b.email, 120), website: txt(b.website, 120), taxId: txt(b.taxId, 60),
+    color: HEX.test(b.color) ? b.color : BRAND_DEFAULTS.color,
+    background: {
+      mode: ['pattern', 'plain', 'color', 'image'].includes(bg.mode) ? bg.mode : 'pattern',
+      color: HEX.test(bg.color) ? bg.color : BRAND_DEFAULTS.background.color, image: img(bg.image, 900000),
+    },
+    receipt: {
+      paper: r.paper === '58' ? '58' : '80',
+      showLogo: bool(r.showLogo, D.showLogo), showName: bool(r.showName, D.showName), showTagline: bool(r.showTagline, D.showTagline),
+      showBranch: bool(r.showBranch, D.showBranch), showAddress: bool(r.showAddress, D.showAddress), showPhone: bool(r.showPhone, D.showPhone),
+      showEmail: bool(r.showEmail, D.showEmail), showTaxId: bool(r.showTaxId, D.showTaxId), showCashier: bool(r.showCashier, D.showCashier),
+      header: txt(r.header, 300), footer: txt(r.footer, 300),
+    },
+    documents: { note: txt(b.documents?.note, 300) },
+  }
+}
+route('GET', 'branding', async ({ tenant }) => {
+  const row = (await query("SELECT v FROM shop_settings WHERE k = 'branding'")).rows[0]
+  let saved = {}
+  try { saved = row ? JSON.parse(row.v) : {} } catch { /* ignore */ }
+  return cleanBranding({ ...BRAND_DEFAULTS, ...saved, receipt: { ...BRAND_DEFAULTS.receipt, ...saved.receipt }, background: { ...BRAND_DEFAULTS.background, ...saved.background } }, tenant.t.business_name)
+})
+route('PUT', 'branding', { perm: 'branding.manage' }, async ({ user, body, tenant }) => {
+  const clean = cleanBranding(body || {}, tenant.t.business_name)
+  await query("INSERT INTO shop_settings (k, v) VALUES ('branding', $1) ON DUPLICATE KEY UPDATE v = VALUES(v), updated_at = NOW(3)", [JSON.stringify(clean)])
+  await log(user, { action: 'branding.update', entity: 'settings', branchId: user.branchId, summary: `${user.fullName} updated the business branding` })
+  return clean
+})
+
 // ---------- branches ----------
 route('GET', 'branches', async ({ user }) => {
   const { rows } = await query(

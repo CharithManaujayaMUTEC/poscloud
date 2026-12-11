@@ -59,6 +59,10 @@ export const PERMISSION_GROUPS = [
     items: [['logs.view', 'View the activity log (who did what, when)']],
   },
   {
+    group: 'Branding & content',
+    items: [['branding.manage', 'Change the logo, receipt design, colours and background']],
+  },
+  {
     group: 'Subscription',
     items: [['billing.manage', 'View the plan and pay / renew the subscription']],
   },

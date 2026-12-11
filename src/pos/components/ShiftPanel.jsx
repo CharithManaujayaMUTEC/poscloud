@@ -8,18 +8,20 @@ import {
 import { money, fmtDateTime } from '../lib/format.js'
 import { Modal, Field, Banner } from './ui.jsx'
 import Icon from './Icon.jsx'
+import DocHeader from './DocHeader.jsx'
+import { useBranding } from '../lib/branding.js'
 
 const METHOD_LABEL = { cash: 'Cash', card: 'Card', qr: 'QR / wallet' }
 
 // ---------- printable end-of-shift (Z) report ----------
 export function ShiftReport({ shift, branchName, onClose }) {
+  const brand = useBranding()
   const t = shift.totals
   const v = shift.variance
   return (
     <Modal title="End of shift report" onClose={onClose}>
       <div className="receipt-print">
-        <div className="r-center"><b className="r-title">{localStorage.getItem('pos.business') || 'Shift report'}</b></div>
-        <div className="r-center">{shift.branch_name || branchName}</div>
+        <DocHeader branch={{ name: shift.branch_name || branchName }} />
         <div className="r-center"><b>SHIFT REPORT</b></div>
         <hr />
         <div>Cashier: {shift.user_name}</div>
@@ -53,6 +55,7 @@ export function ShiftReport({ shift, branchName, onClose }) {
         {shift.note && <><hr /><div>Note: {shift.note}</div></>}
         <hr />
         <div>Signature: ____________</div>
+        {brand.documents.note && <div className="r-center" style={{ marginTop: 6, whiteSpace: 'pre-line' }}>{brand.documents.note}</div>}
       </div>
       <div className="row gap end no-print" style={{ marginTop: 14 }}>
         <button className="btn" onClick={onClose}>Close</button>

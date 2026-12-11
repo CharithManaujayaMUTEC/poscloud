@@ -313,7 +313,14 @@ export const SCHEMA_STATEMENTS = [
     user_id     CHAR(36) NULL,
     applied_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+
+  // Per-business branding & content (logo, receipt design, colours, background...).
+  `CREATE TABLE IF NOT EXISTS shop_settings (
+    k          VARCHAR(40) NOT NULL PRIMARY KEY,
+    v          MEDIUMTEXT NOT NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ]
 
 // Every table that belongs to one business. db.js prefixes these names per tenant.
-export const TENANT_TABLES = ["branches", "roles", "users", "categories", "products", "stock", "orders", "order_items", "stock_movements", "expense_categories", "expenses", "recurring_expenses", "recurring_rates", "stock_batches", "sale_allocations", "order_events", "shifts", "shift_events", "audit_logs", "sync_ops"]
+export const TENANT_TABLES = ["branches", "roles", "users", "categories", "products", "stock", "orders", "order_items", "stock_movements", "expense_categories", "expenses", "recurring_expenses", "recurring_rates", "stock_batches", "sale_allocations", "order_events", "shifts", "shift_events", "audit_logs", "sync_ops", "shop_settings"]

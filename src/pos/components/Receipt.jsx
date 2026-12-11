@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Modal } from './ui.jsx'
 import Icon from './Icon.jsx'
+import DocHeader from './DocHeader.jsx'
+import { useBranding } from '../lib/branding.js'
 import { money, fmtQty, fmtDateTime } from '../lib/format.js'
 
 // Thermal-printer friendly receipt (58/80 mm). Printing uses the browser/OS print
@@ -8,17 +10,15 @@ import { money, fmtQty, fmtDateTime } from '../lib/format.js'
 // A printer-driven cash drawer (RJ11) opens automatically when the printer prints.
 export default function Receipt({ order, branch, onClose, onDrawer }) {
   const [opened, setOpened] = useState(false)
+  const brand = useBranding()
   return (
     <Modal title={order.title || 'Receipt'} onClose={onClose}>
       <div className="receipt-print">
-        <div className="r-center"><b className="r-title">{localStorage.getItem('pos.business') || 'Receipt'}</b></div>
-        <div className="r-center">{branch?.name}</div>
-        {branch?.address && <div className="r-center">{branch.address}</div>}
-        {branch?.phone && <div className="r-center">{branch.phone}</div>}
+        <DocHeader branch={branch} />
         <hr />
         <div>No: {order.receipt_no}{order.__amend ? ' (add-on)' : ''}</div>
         <div>{fmtDateTime(order.created_at)}</div>
-        {order.cashier && <div>Cashier: {order.cashier}</div>}
+        {order.cashier && brand.receipt.showCashier && <div>Cashier: {order.cashier}</div>}
         <hr />
         {order.items.map((i, k) => (
           <div key={k} className="r-line">
@@ -39,7 +39,7 @@ export default function Receipt({ order, branch, onClose, onDrawer }) {
         {order.change_due != null && <div className="r-row"><span>Change</span><span>{Number(order.change_due).toFixed(2)}</span></div>}
         {order.status === 'void' && <div className="r-center"><b>*** VOID ***</b></div>}
         <hr />
-        <div className="r-center">Thank you! Come again.</div>
+        {brand.receipt.footer && <div className="r-center" style={{ whiteSpace: 'pre-line' }}>{brand.receipt.footer}</div>}
       </div>
       <div className="row gap end no-print receipt-actions" style={{ marginTop: 14, flexWrap: "wrap" }}>
         {onDrawer && <button className="btn soft" onClick={async () => { await onDrawer(); setOpened(true) }}><Icon name="cash" size={16} /> {opened ? 'Drawer opened' : 'Open cash drawer'}</button>}
