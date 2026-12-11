@@ -22,7 +22,7 @@ export function Header() {
       <div className="wrap">
         <Logo />
         <nav className={`navpill ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
-          <a href="/#features">Product</a><a href="/#pricing">Pricing</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a><Link to="/contact">Contact</Link>
+          <a href="/#features">Product</a><a href="/#pricing">Pricing</a><a href="/#nodev">How it works</a><a href="/#faq">FAQ</a><Link to="/contact">Contact</Link>
         </nav>
         {cfg?.general.signupOpen && <Link to="/signup" className="sbtn" style={{ marginLeft: 'auto' }}>Get started</Link>}
         <a href="/app/" className="sbtn primary">Login <Icon name="back" size={14} className="flip" /></a>
@@ -95,6 +95,14 @@ export function Pricing({ compact }) {
     </>
   )
 }
+
+const photo = (id, w = 700) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`
+const PHOTOS = [
+  { id: '1604719312566-8912e9227c6a', label: 'Groceries & supermarkets', icon: 'boxes' },
+  { id: '1556742049-0cfed4f6a45d', label: 'Retail & boutiques', icon: 'cart' },
+  { id: '1528698827591-e19ccd7bc23d', label: 'Corner shops & cafes', icon: 'store' },
+]
+const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
 function ShopIllustration() {
   const f = (c) => ({ fill: c })
@@ -170,6 +178,15 @@ export default function Landing() {
           </div>
         </section>
 
+        <section className="photos" aria-label="Built for every kind of shop">
+          {PHOTOS.map((p) => (
+            <figure className="ph-card" key={p.id}>
+              <img src={photo(p.id)} alt={p.label} loading="lazy" onError={hideBroken} />
+              <figcaption><i><Icon name={p.icon} size={18} /></i>{p.label}</figcaption>
+            </figure>
+          ))}
+        </section>
+
         {s.trust.names.length > 0 && <div className="trust"><span>{s.trust.label}</span>{s.trust.names.map((n) => <span key={n}>{n}</span>)}</div>}
 
         {s.stats.items.length > 0 && <section className="stats" id="trust">
@@ -186,7 +203,7 @@ export default function Landing() {
             <div className="nodev-head">
               <span className="eyebrow"><i />{s.nodev.eyebrow}</span>
               <h2 className="sec-title"><Highlight text={s.nodev.title} phrase={s.nodev.highlight} /></h2>
-              <p className="sec-sub">{s.nodev.text}</p>
+              {s.nodev.text && <p className="sec-sub">{s.nodev.text}</p>}
             </div>
             <div className="nodev-grid">{s.nodev.items.map((x, i) => (
               <div className="nodev-card" key={x.title}><div className="fico"><Icon name={x.icon} size={24} /></div><small>Step {i + 1}</small><b>{x.title}</b><span>{x.text}</span></div>
@@ -196,7 +213,7 @@ export default function Landing() {
 
         <section className="sec" id="pricing">
           <h2 className="sec-title">{s.pricing.title}</h2>
-          <p className="sec-sub">{s.pricing.text}</p>
+          {s.pricing.text && <p className="sec-sub">{s.pricing.text}</p>}
           <Pricing />
         </section>
 
@@ -205,7 +222,8 @@ export default function Landing() {
             <div>
               <span className="eyebrow"><i />{s.features.eyebrow}</span>
               <h2>{s.features.title}</h2>
-              <p>{s.features.text}</p>
+              {s.features.text && <p>{s.features.text}</p>}
+              <img className="feat-photo" src={photo('1556740738-b6a63e27c4df', 800)} alt="Cashier using a tablet POS" loading="lazy" onError={(e) => e.currentTarget.remove()} />
               {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary">Get started</Link>}
             </div>
             <div className="flist">
@@ -219,10 +237,12 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="sec" id="how">
-          <h2 className="sec-title">{s.steps.title}</h2>
-          <div className="steps">{s.steps.items.map((x, i) => <div className="step" key={x.title}><i>{i + 1}</i><b>{x.title}</b><span>{x.text}</span></div>)}</div>
-        </section>
+        {s.steps?.items?.length > 0 && (
+          <section className="sec" id="how">
+            {s.steps.title && <h2 className="sec-title">{s.steps.title}</h2>}
+            <div className="steps">{s.steps.items.map((x, i) => <div className="step" key={x.title}><i>{i + 1}</i><b>{x.title}</b><span>{x.text}</span></div>)}</div>
+          </section>
+        )}
 
         {s.testimonials?.length > 0 && (
           <section className="sec">
@@ -256,7 +276,7 @@ export default function Landing() {
         )}
 
         <section className="cta dark">
-          <h2>{s.cta.title}</h2><p>{s.cta.text}</p>
+          <h2>{s.cta.title}</h2>{s.cta.text && <p>{s.cta.text}</p>}
           <Link to="/signup" className="sbtn primary lg">{s.cta.button}</Link>
         </section>
       </div>

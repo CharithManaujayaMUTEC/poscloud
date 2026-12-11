@@ -141,3 +141,21 @@ button, input, textarea, select { font: inherit; }
 .company-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .company-list li { background: #fff; border-radius: 16px; padding: 14px 18px; font-weight: 700; box-shadow: 0 10px 24px -16px rgba(60,40,160,.35); }
 @media (max-width: 820px) { .company { grid-template-columns: 1fr; padding: 28px 22px; } }
+
+/* photos + compact feature tiles */
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 28px 0 0; }
+.ph-card { position: relative; margin: 0; border-radius: 24px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--soft); }
+.ph-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.ph-card:hover img { transform: scale(1.05); }
+.ph-card figcaption { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.94); color: #1b1740; font-weight: 700; font-size: 14px; padding: 6px 14px 6px 6px; border-radius: 999px; }
+.ph-card figcaption i { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; }
+.feat-photo { width: 100%; border-radius: 24px; margin: 22px 0; aspect-ratio: 4 / 3; object-fit: cover; }
+.feat { align-items: center; }
+.flist { border-top: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.fitem { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: #fff; transition: transform .2s, box-shadow .2s; }
+.fitem:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(60,40,160,.12); }
+.fitem:nth-child(n) .fico { background: var(--soft); color: var(--brand); width: 48px; height: 48px; border-radius: 14px; }
+.fitem b { font-size: 15px; margin-bottom: 2px; } .fitem span { font-size: 13px; }
+.nodev-card span { font-size: 14px; }
+@media (max-width: 900px) { .feat { grid-template-columns: 1fr; } .feat-photo { display: none; } .flist { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .photos { grid-template-columns: 1fr; } .ph-card { aspect-ratio: 16 / 9; } .flist { grid-template-columns: 1fr 1fr; gap: 10px; } .fitem { padding: 14px; } }
