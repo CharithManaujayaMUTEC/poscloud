@@ -121,28 +121,27 @@ export default function Landing() {
               <div className="mock-win">
                 <div className="mock-bar"><i /><i /><i /></div>
                 <div className="mock-grid">
-                  <div className="mock-card"><small>Today's sales</small><b>{cfg.general.currencySymbol} 84,250</b></div>
-                  <div className="mock-card"><small>Orders</small><b>126</b></div>
-                  <div className="mock-card"><small>Profit</small><b>{cfg.general.currencySymbol} 21,900</b></div>
+                  <div className="mock-card"><small>Sell</small><b>Weight & piece</b></div>
+                  <div className="mock-card"><small>Track</small><b>Stock & expiry</b></div>
+                  <div className="mock-card"><small>Know</small><b>Daily profit</b></div>
                 </div>
                 <div className="mock-bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
               </div>
               <div className="mock-float" style={{ left: -18, bottom: 24 }}><small>Offline mode</small>Sales saved · syncing</div>
-              <div className="mock-float" style={{ right: -10, top: -18 }}><small>Low stock</small>Basmati rice · 4 kg</div>
             </div>
           </div>
         </section>
 
-        <div className="trust"><span>{s.trust.label}</span>{s.trust.names.map((n) => <span key={n}>{n}</span>)}</div>
+        {s.trust.names.length > 0 && <div className="trust"><span>{s.trust.label}</span>{s.trust.names.map((n) => <span key={n}>{n}</span>)}</div>}
 
-        <section className="stats" id="trust">
+        {s.stats.items.length > 0 && <section className="stats" id="trust">
           <div>
             <h2><Highlight text={s.stats.title} phrase={s.stats.highlight} /></h2>
             <p>{s.stats.text}</p>
             <a href="#how" className="sbtn primary">{s.stats.button}</a>
           </div>
           <div className="stat-cards">{s.stats.items.slice(0, 4).map((i) => <div key={i.label} className="stat-card"><b>{i.value}</b><small>{i.label}</small></div>)}</div>
-        </section>
+        </section>}
 
         <section className="sec" id="pricing">
           <h2 className="sec-title">{s.pricing.title}</h2>
@@ -174,7 +173,7 @@ export default function Landing() {
           <div className="steps">{s.steps.items.map((x, i) => <div className="step" key={x.title}><i>{i + 1}</i><b>{x.title}</b><span>{x.text}</span></div>)}</div>
         </section>
 
-        {s.testimonials.length > 0 && (
+        {s.testimonials?.length > 0 && (
           <section className="sec">
             <h2 className="sec-title">Loved by shop owners</h2>
             <div className="testis">{s.testimonials.map((t) => <div className="testi" key={t.name}><p>“{t.text}”</p><b>{t.name}</b><small>{t.role}</small></div>)}</div>

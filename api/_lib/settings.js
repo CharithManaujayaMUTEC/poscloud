@@ -75,13 +75,8 @@ export const DEFAULTS = {
       subtitle: 'Sell by weight or piece, track stock and expiry, manage cashier shifts and see your profit - across every branch, even when the internet drops.',
       primaryCta: 'Start free trial', secondaryCta: 'See pricing',
     },
-    trust: { label: 'Trusted by shops like', names: ['Fresh Mart', 'Spice Route', 'Daily Needs', 'Green Basket', 'Corner Pharmacy', 'Coffee Hub'] },
-    stats: {
-      title: 'Shops that trust us', highlight: 'trust us',
-      text: 'From a single corner shop to a chain of branches, owners use our POS to speed up checkout, stop stock leaks and know their profit every day.',
-      button: 'See how it works',
-      items: [{ value: '10,000+', label: 'Daily orders' }, { value: '350+', label: 'Shops onboarded' }, { value: '99.9%', label: 'Uptime' }, { value: '92%', label: 'Renewal rate' }],
-    },
+    trust: { label: 'Trusted by', names: [] },
+    stats: { title: '', highlight: '', text: '', button: 'See how it works', items: [] },
     pricing: { title: 'Simple, Transparent Pricing', text: 'Pick a plan, pay online, and start selling in minutes. Cancel any time.' },
     features: {
       eyebrow: 'Everything included', title: 'Everything you need to run your shop', text: 'Powerful tools that work offline, scale with your branches and keep your team accountable.',
@@ -103,11 +98,7 @@ export const DEFAULTS = {
         { title: 'Start selling', text: 'Add products, invite your cashiers and ring up your first sale.' },
       ],
     },
-    testimonials: [
-      { name: 'Nimal Perera', role: 'Owner, Fresh Mart', text: 'Billing is twice as fast and I finally know my real profit per branch. The offline mode saved us during a power cut.' },
-      { name: 'Ayesha Fernando', role: 'Manager, Spice Route', text: 'Batches and expiry alerts stopped our stock wastage. Shift reports make closing the drawer painless.' },
-      { name: 'Kasun Silva', role: 'Owner, Daily Needs', text: 'Setup took ten minutes. My cashiers needed no training at all.' },
-    ],
+    testimonials: [],
     faq: [
       { q: 'Does it work without internet?', a: 'Yes. Sales and stock changes are saved on the device and upload automatically when the connection returns.' },
       { q: 'Can I manage several branches?', a: 'Yes. Plans include one or more branches; each user can be restricted to a single branch.' },
@@ -115,7 +106,7 @@ export const DEFAULTS = {
       { q: 'What happens when my subscription ends?', a: 'You get a few days of grace. After that the POS is locked until you renew - your data is kept safe.' },
       { q: 'Can I change plans later?', a: 'Yes. Upgrade or switch between monthly and yearly billing from the Billing page inside the POS.' },
     ],
-    cta: { title: 'Ready to simplify your shop?', text: 'Create your workspace in under two minutes.', button: 'Get started' },
+    cta: { title: 'Ready to simplify your shop?', text: 'Create your workspace and start selling today.', button: 'Get started' },
     footer: { text: 'Point of sale software for shops that sell by weight and by piece.' },
     seo: { title: 'PosCloud - Cloud POS for shops', description: 'Offline-ready point of sale with stock, expiry, shifts, analytics and finance. Subscribe online and start selling today.' },
   },
