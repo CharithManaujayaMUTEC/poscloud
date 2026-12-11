@@ -120,6 +120,13 @@ export const DEFAULTS = {
       { q: 'Can I change plans later?', a: 'Yes. Upgrade or switch between monthly and yearly billing from the Billing page inside the POS.' },
     ],
     cta: { title: 'Ready to simplify your shop?', text: 'Create your workspace and start selling today.', button: 'Get started' },
+    company: {
+      enabled: true, name: 'CigmaLabs', url: 'https://www.cigmalabs.com/', email: 'cygmalabs@gmail.com',
+      eyebrow: 'Built by CigmaLabs', title: 'A product of CigmaLabs', highlight: 'CigmaLabs',
+      text: 'CigmaLabs is a digital agency that designs and builds e-commerce platforms, web apps and business software for clients worldwide. PosCloud comes from the same team, so you talk directly to the people who build it.',
+      services: ['Product & Software Engineering', 'Websites & Web Apps', 'Mobile Solutions', 'Cloud & DevOps', 'AI, Data & Analytics', '24/7 Support Services'],
+      button: 'Visit CigmaLabs',
+    },
     footer: { text: 'Point of sale software for shops that sell by weight and by piece.' },
     seo: { title: 'PosCloud - Cloud POS for shops', description: 'Offline-ready point of sale with stock, expiry, shifts, analytics and finance. Subscribe online and start selling today.' },
   },

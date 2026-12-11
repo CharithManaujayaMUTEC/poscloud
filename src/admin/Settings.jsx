@@ -169,6 +169,13 @@ export default function Settings() {
           <div className="a-row2"><Field label="Eyebrow"><input {...bind('nodev.eyebrow')} /></Field><Field label="Highlighted phrase"><input {...bind('nodev.highlight')} /></Field></div>
           <Field label="Title"><input {...bind('nodev.title')} /></Field><Field label="Text"><textarea rows={2} {...bind('nodev.text')} /></Field>
           <ListEditor items={g('nodev.items') || []} onChange={(v) => set('nodev.items', v)} fields={[['icon', 'Icon', 'icon'], ['title', 'Title'], ['text', 'Text', 'area']]} blank={{ icon: 'cart', title: '', text: '' }} addLabel="+ Add card" />
+          <h3 className="mt">Company (“Built by”) section</h3>
+          <Check checked={g('company.enabled')} onChange={(v) => set('company.enabled', v)}>Show the company section and footer credit</Check>
+          <div className="a-row3"><Field label="Company name"><input {...bind('company.name')} /></Field><Field label="Website"><input {...bind('company.url')} /></Field><Field label="Email"><input {...bind('company.email')} /></Field></div>
+          <div className="a-row3"><Field label="Eyebrow"><input {...bind('company.eyebrow')} /></Field><Field label="Title"><input {...bind('company.title')} /></Field><Field label="Highlighted phrase"><input {...bind('company.highlight')} /></Field></div>
+          <Field label="Text"><textarea rows={3} {...bind('company.text')} /></Field>
+          <Field label="Button label"><input {...bind('company.button')} /></Field>
+          <Field label="Services (one per line)"><textarea rows={4} value={(g('company.services') || []).join('\n')} onChange={(e) => set('company.services', e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))} /></Field>
           <h3 className="mt">“Trusted by” strip</h3>
           <div className="a-row2"><Field label="Label"><input {...bind('trust.label')} /></Field><Field label="Names (comma separated)"><input value={(g('trust.names') || []).join(', ')} onChange={(e) => set('trust.names', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} /></Field></div>
           <h3 className="mt">Stats section</h3>

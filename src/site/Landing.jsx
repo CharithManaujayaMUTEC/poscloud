@@ -40,7 +40,7 @@ export function Footer() {
     <footer className="ftr">
       <div className="wrap">
         <div className="cols">
-          <div><Logo light /><p style={{ maxWidth: 300 }}>{cfg.site.footer.text}</p></div>
+          <div><Logo light /><p style={{ maxWidth: 300 }}>{cfg.site.footer.text}</p>{cfg.site.company?.enabled && cfg.site.company.url && <p style={{ marginTop: 10 }}>A product of <a style={{ display: 'inline', color: '#fff' }} href={cfg.site.company.url} target="_blank" rel="noreferrer">{cfg.site.company.name}</a></p>}</div>
           <div><h4>Product</h4><a href="/#features">Features</a><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a></div>
           <div><h4>Account</h4><a href="/app/">Sign in</a><Link to="/signup">Create workspace</Link></div>
           <div><h4>Contact</h4>{g.supportEmail && <a href={`mailto:${g.supportEmail}`}>{g.supportEmail}</a>}{g.supportPhone && <a href={`tel:${g.supportPhone}`}>{g.supportPhone}</a>}<Link to="/contact">Send a message</Link>{g.address && <span style={{ display: 'block', marginTop: 6 }}>{g.address}</span>}</div>
@@ -235,6 +235,23 @@ export default function Landing() {
           <section className="sec" id="faq">
             <h2 className="sec-title">Frequently asked questions</h2>
             <div className="faq">{s.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+          </section>
+        )}
+
+        {s.company?.enabled && s.company.name && (
+          <section className="sec" id="company">
+            <div className="company">
+              <div>
+                <span className="eyebrow"><i />{s.company.eyebrow}</span>
+                <h2><Highlight text={s.company.title} phrase={s.company.highlight} /></h2>
+                <p>{s.company.text}</p>
+                <div className="row" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                  {s.company.url && <a className="sbtn primary" href={s.company.url} target="_blank" rel="noreferrer">{s.company.button}</a>}
+                  {s.company.email && <a className="sbtn" href={`mailto:${s.company.email}`}>{s.company.email}</a>}
+                </div>
+              </div>
+              {s.company.services?.length > 0 && <ul className="company-list">{s.company.services.map((x) => <li key={x}>{x}</li>)}</ul>}
+            </div>
           </section>
         )}
 
