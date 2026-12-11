@@ -50,6 +50,7 @@ route('POST', 'admin/auth/login', { public: true }, async ({ body, req }) => {
   }
   if (!a.active) throw new HttpError(403, 'This account is disabled')
   await rawQuery('UPDATE admins SET last_login = NOW(3) WHERE id = $1', [a.id])
+  await seedDefaultPlans() // no-op once plans exist (admin created by SQL has not been through the setup wizard)
   await adminLog({ ...a, ip: clientIp(req) }, 'auth.login', `${a.name} signed in`)
   return { token: await signAdminToken(a.id), admin: adminOut(a) }
 })
@@ -62,6 +63,7 @@ route('POST', 'admin/auth/google', { public: true }, async ({ body, req }) => {
   }
   if (!a.active) throw new HttpError(403, 'This account is disabled')
   await rawQuery('UPDATE admins SET last_login = NOW(3) WHERE id = $1', [a.id])
+  await seedDefaultPlans() // no-op once plans exist (admin created by SQL has not been through the setup wizard)
   await adminLog({ ...a, ip: clientIp(req) }, 'auth.login', `${a.name} signed in with Google`)
   return { token: await signAdminToken(a.id), admin: adminOut(a) }
 })
