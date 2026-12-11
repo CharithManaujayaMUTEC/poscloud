@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth.jsx'
 import { useSyncState, syncNow, retryFailed, discardFailed } from '../lib/sync.js'
@@ -6,6 +6,7 @@ import Icon from './Icon.jsx'
 import { ExpiryBell, ExpiryBanner } from './ExpiryBell.jsx'
 import { ShiftChip } from './ShiftPanel.jsx'
 import { api } from '../lib/api.js'
+import { db } from '../lib/db.js'
 
 const NAV = [
   { to: '/pos', label: 'POS', icon: 'cart', perm: ['pos.sell'] },
@@ -45,6 +46,11 @@ export default function Layout({ children }) {
   const { user, canAny, branch, branches, setBranchId, logout, subscription } = useAuth()
   const business = localStorage.getItem('pos.business') || 'POS'
   const s = useSyncState()
+  const [failedWhy, setFailedWhy] = useState([])
+  useEffect(() => {
+    if (!s.failed) return setFailedWhy([])
+    db.outbox.where('status').equals('failed').toArray().then((r) => setFailedWhy(r.slice(0, 3).map((o) => `${o.type}: ${o.error}`))).catch(() => {})
+  }, [s.failed])
   const items = NAV.filter((n) => canAny(...n.perm))
   const { pathname } = useLocation()
 
@@ -128,6 +134,7 @@ export default function Layout({ children }) {
         {s.failed > 0 && (
           <div className="banner bad no-print">
             {s.failed} operation(s) were rejected by the server and need attention.
+            {failedWhy.length > 0 && <small style={{ display: 'block', opacity: .85 }}>{failedWhy.join(' · ')}</small>}
             <button className="btn sm" onClick={retryFailed}>Retry</button>
             <button className="btn sm ghost" onClick={() => confirm('Discard the rejected operations? Their data will be lost.') && discardFailed()}>Discard</button>
           </div>
