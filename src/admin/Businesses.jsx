@@ -5,6 +5,16 @@ import { useSite } from '../site/SiteContext.jsx'
 import { Head, Pill, Alert, Field, Modal, fmtDate, fmtDT } from './ui.jsx'
 import { money } from '../shared/http.js'
 
+// Opens the client's POS as its owner in a new tab. The tab is opened first so popup blockers allow it.
+async function openClientPos(api, id, onError) {
+  const w = window.open('', '_blank')
+  try {
+    const r = await api.post(`admin/tenants/${id}/impersonate`)
+    const url = `/app/#imp=${r.token}`
+    if (w) w.location.href = url; else window.location.href = url
+  } catch (e) { w?.close(); onError(e.message) }
+}
+
 const STATUSES = ['pending', 'trial', 'active', 'suspended', 'cancelled']
 
 function NewBusiness({ plans, onClose, onDone }) {
@@ -40,20 +50,36 @@ export function Businesses() {
   const [f, setF] = useState({ q: '', status: '', plan: '' })
   const [adding, setAdding] = useState(false)
   const [err, setErr] = useState('')
+  const [info, setInfo] = useState('')
+  async function quickTest() {
+    setErr(''); setInfo('')
+    try {
+      const ps = plans.length ? plans : await api.get('admin/plans')
+      const plan = ps.find((p) => p.price_monthly > 0) || ps[0]
+      if (!plan) return setErr('Create a plan first')
+      const n = Math.random().toString(36).slice(2, 6)
+      const body = { businessName: `Test Shop ${n}`, ownerName: 'Test Owner', email: `test-${n}@example.com`, phone: '', workspace: `test-${n}`, password: `Test-${Math.random().toString(36).slice(2, 10)}`, planId: plan.id, months: 12, notes: 'Created by admin for testing' }
+      const r = await api.post('admin/tenants', body)
+      setInfo(`Test business created. Workspace: ${body.workspace} · username: owner · password: ${body.password}`)
+      load()
+      openClientPos(api, r.id, setErr)
+    } catch (e) { setErr(e.message) }
+  }
   const load = () => api.get(`admin/tenants?q=${encodeURIComponent(f.q)}&status=${f.status}&plan=${f.plan}`).then(setRows).catch((e) => setErr(e.message))
   useEffect(() => { api.get('admin/plans').then(setPlans).catch(() => {}) }, [])
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t) }, [f])
   return (
     <>
-      <Head title="Businesses" sub="Every shop that uses your POS"><button className="a-btn pri" onClick={() => setAdding(true)}>+ Add business</button></Head>
+      <Head title="Businesses" sub="Every shop that uses your POS"><button className="a-btn" onClick={quickTest}>Create test business &amp; open</button> <button className="a-btn pri" onClick={() => setAdding(true)}>+ Add business</button></Head>
       <Alert kind="bad">{err}</Alert>
+      {info && <Alert kind="ok">{info}</Alert>}
       <div className="a-toolbar">
         <input placeholder="Search name, email, workspace…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
         <select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="">All statuses</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
         <select value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })}><option value="">All plans</option>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
       </div>
       <div className="a-card a-scroll">
-        <table className="a-tbl"><thead><tr><th>Business</th><th>Owner</th><th>Plan</th><th>Status</th><th>Ends</th><th>Joined</th></tr></thead>
+        <table className="a-tbl"><thead><tr><th>Business</th><th>Owner</th><th>Plan</th><th>Status</th><th>Ends</th><th>Joined</th><th></th></tr></thead>
           <tbody>
             {rows?.map((r) => (
               <tr key={r.id} style={{ cursor: 'pointer' }} onClick={() => nav(`/admin/businesses/${r.id}`)}>
@@ -61,9 +87,10 @@ export function Businesses() {
                 <td>{r.owner_name}<br /><span className="muted sm">{r.owner_email}</span></td>
                 <td>{r.plan_name || '—'}<br /><span className="muted sm">{r.billing_cycle}</span></td>
                 <td><Pill s={r.status} /></td><td>{r.current_period_end ? fmtDate(r.current_period_end) : '—'}</td><td>{fmtDate(r.created_at)}</td>
+                <td>{r.provisioned ? <button className="a-btn sm" onClick={(e) => { e.stopPropagation(); openClientPos(api, r.id, setErr) }}>Open POS</button> : null}</td>
               </tr>
             ))}
-            {rows && !rows.length && <tr><td colSpan={6} className="muted">No businesses match.</td></tr>}
+            {rows && !rows.length && <tr><td colSpan={7} className="muted">No businesses match.</td></tr>}
           </tbody></table>
       </div>
       {adding && <NewBusiness plans={plans} onClose={() => setAdding(false)} onDone={(id) => nav(`/admin/businesses/${id}`)} />}
@@ -97,7 +124,7 @@ export function BusinessDetail() {
   const sub = d.subscription
 
   async function openPos() {
-    try { const r = await api.post(`admin/tenants/${id}/impersonate`); window.open(`/app/#imp=${r.token}`, '_blank') } catch (e) { setMsg({ kind: 'bad', text: e.message }) }
+    await openClientPos(api, id, (text) => setMsg({ kind: 'bad', text }))
   }
   return (
     <>
