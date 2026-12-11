@@ -10,7 +10,7 @@ import Icon from '../components/Icon.jsx'
 import BarcodeLabels from '../components/BarcodeLabels.jsx'
 import { productImg, fileToDataUrl } from '../lib/img.js'
 
-const EMPTY = { code: '', barcode: '', name: '', nameSi: '', categoryId: '', unit: 'kg', price: '', cost: '', reorderLevel: '', image: '', shelfLifeDays: '', expiryAlertDays: '' }
+const EMPTY = { code: '', barcode: '', name: '', nameSi: '', nameTa: '', categoryId: '', unit: 'kg', price: '', cost: '', reorderLevel: '', image: '', shelfLifeDays: '', expiryAlertDays: '' }
 
 // EAN-13 with the "20" in-store prefix and a valid check digit (for products without a printed barcode).
 function genEan13() {
@@ -63,7 +63,7 @@ export default function Products() {
 
   const shown = products.filter((p) => {
     const s = q.trim().toLowerCase()
-    return !s || [p.name, p.name_si, p.code, p.barcode].some((x) => x && String(x).toLowerCase().includes(s))
+    return !s || [p.name, p.name_si, p.name_ta, p.code, p.barcode].some((x) => x && String(x).toLowerCase().includes(s))
   })
   const refresh = () => pull(branchId)
   const allSelected = shown.length > 0 && shown.every((p) => sel.has(p.id))
@@ -81,7 +81,7 @@ export default function Products() {
     e.target.value = ''
     if (!file) return
     const rows = parseCSV(await file.text())
-    if (!rows.length) return setMsg({ kind: 'bad', text: 'No rows found. Expected a header row: code,name,name_si,category,unit,price,cost,barcode,reorder_level' })
+    if (!rows.length) return setMsg({ kind: 'bad', text: 'No rows found. Expected a header row: code,name,name_si,name_ta,category,unit,price,cost,barcode,reorder_level' })
     setImp(rows)
   }
   async function doImport() {
@@ -116,7 +116,7 @@ export default function Products() {
             {shown.map((p) => (
               <tr key={p.id}>
                 <td><input type="checkbox" checked={sel.has(p.id)} onChange={() => toggle(p.id)} aria-label={'Select ' + p.name} /></td>
-                <td><div className="row gap"><img className="thumb" src={productImg(p)} alt="" loading="lazy" /><div><b>{p.name}</b>{p.name_si && <div className="muted sm">{p.name_si}</div>}</div></div></td>
+                <td><div className="row gap"><img className="thumb" src={productImg(p)} alt="" loading="lazy" /><div><b>{p.name}</b>{p.name_si && <div className="muted sm">{p.name_si}</div>}{p.name_ta && <div className="muted sm">{p.name_ta}</div>}</div></div></td>
                 <td><b>{p.code}</b>{p.barcode && <div className="muted sm">{p.barcode}</div>}</td>
                 <td>{catName.get(p.category_id) || '—'}</td>
                 <td>{p.unit}</td>
@@ -126,7 +126,7 @@ export default function Products() {
                   <button className="icon-btn" title="Print barcode" onClick={() => setLabels([p])}><Icon name="barcode" size={17} /></button>
                   {can('products.manage') && <>
                     <button className="btn sm" disabled={!manage} onClick={() => setEdit({
-                      id: p.id, code: p.code, barcode: p.barcode || '', name: p.name, nameSi: p.name_si || '',
+                      id: p.id, code: p.code, barcode: p.barcode || '', name: p.name, nameSi: p.name_si || '', nameTa: p.name_ta || '',
                       categoryId: p.category_id || '', unit: p.unit, price: p.price, cost: p.cost, reorderLevel: p.reorder_level, image: p.image || '', shelfLifeDays: p.shelf_life_days ?? '', expiryAlertDays: p.expiry_alert_days ?? '',
                     })}>Edit</button>{' '}
                     <button className="btn sm danger" disabled={!manage} onClick={() => remove(p)}>Remove</button>
@@ -196,6 +196,7 @@ function ProductForm({ initial, categories, onClose, onSaved }) {
         </div>
         <Field label="Name"><input required value={f.name} onChange={up('name')} /></Field>
         <Field label="Sinhala name (optional)"><input value={f.nameSi} onChange={up('nameSi')} /></Field>
+        <Field label="Tamil name (optional)"><input value={f.nameTa} onChange={up('nameTa')} /></Field>
         <div className="grid2">
           <Field label="Category">
             <select value={f.categoryId} onChange={up('categoryId')}>

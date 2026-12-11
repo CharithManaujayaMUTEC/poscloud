@@ -31,6 +31,7 @@ function Label({ p, price }) {
     <div className="label">
       <div className="l-name">{p.name}</div>
       {p.name_si && <div className="l-si">{p.name_si}</div>}
+      {p.name_ta && <div className="l-si">{p.name_ta}</div>}
       <BarcodeSvg value={barcodeValue(p)} />
       {price && <div className="l-price">{money(p.price)} / {p.unit}</div>}
     </div>

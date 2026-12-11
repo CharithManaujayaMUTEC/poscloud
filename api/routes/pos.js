@@ -140,7 +140,7 @@ route('DELETE', 'categories/:id', { perm: 'products.manage' }, async ({ user, pa
 })
 
 // ---------- products ----------
-const PRODUCT_COLS = `p.id, p.code, p.barcode, p.name, p.name_si, p.category_id, p.unit, p.price, p.cost,
+const PRODUCT_COLS = `p.id, p.code, p.barcode, p.name, p.name_si, p.name_ta, p.category_id, p.unit, p.price, p.cost,
                       p.reorder_level, p.shelf_life_days, p.expiry_alert_days, p.image, p.active, p.updated_at`
 route('GET', 'products', { perm: ['products.view', 'pos.sell'] }, async () =>
   (await query(`SELECT ${PRODUCT_COLS} FROM products p ORDER BY p.code`)).rows)
@@ -174,6 +174,7 @@ function productFields(b) {
     cleanImage(b.image),
     optInt(b.shelfLifeDays ?? b.shelf_life_days, 'Shelf life must be a whole number of days (1 or more)', 1),
     optInt(b.expiryAlertDays ?? b.expiry_alert_days, 'Alert days must be a whole number (0 or more)', 0),
+    nullable(b.nameTa ?? b.name_ta),
   ]
 }
 route('POST', 'products', { perm: 'products.manage' }, async ({ user, body, tenant }) => {
@@ -181,8 +182,8 @@ route('POST', 'products', { perm: 'products.manage' }, async ({ user, body, tena
   try {
     const id = uid()
     await query(
-      `INSERT INTO products (id, code, barcode, name, name_si, category_id, unit, price, cost, reorder_level, image, shelf_life_days, expiry_alert_days)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`, [id, ...productFields(body)])
+      `INSERT INTO products (id, code, barcode, name, name_si, category_id, unit, price, cost, reorder_level, image, shelf_life_days, expiry_alert_days, name_ta)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`, [id, ...productFields(body)])
     await log(user, { action: 'product.create', entity: 'product', entityId: id, summary: `Created product ${body.code} ${body.name} at ${rs(body.price)}/${body.unit || 'kg'}` })
     return { id }
   } catch (e) { dup(e, 'A product with that code or barcode already exists') }
@@ -193,7 +194,7 @@ route('PUT', 'products/:id', { perm: 'products.manage' }, async ({ user, params,
     const f = productFields(body)
     await updateOne('products', params.id,
       `UPDATE products SET code=$2, barcode=$3, name=$4, name_si=$5, category_id=$6, unit=$7,
-              price=$8, cost=$9, reorder_level=$10, image=$11, shelf_life_days=$12, expiry_alert_days=$13, active=$14, updated_at=NOW(3)
+              price=$8, cost=$9, reorder_level=$10, image=$11, shelf_life_days=$12, expiry_alert_days=$13, name_ta=$14, active=$15, updated_at=NOW(3)
         WHERE id=$1`,
       [params.id, ...f, body.active !== false])
     const changes = {}
@@ -243,9 +244,9 @@ route('POST', 'products/import', { perm: 'products.manage' }, async ({ user, bod
         }
         const f = productFields({ ...r, categoryId })
         const res = await c.query(
-          `INSERT INTO products (id, code, barcode, name, name_si, category_id, unit, price, cost, reorder_level, image, shelf_life_days, expiry_alert_days)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
-           ON DUPLICATE KEY UPDATE image=COALESCE(VALUES(image), image), shelf_life_days=COALESCE(VALUES(shelf_life_days), shelf_life_days), expiry_alert_days=COALESCE(VALUES(expiry_alert_days), expiry_alert_days), barcode=VALUES(barcode), name=VALUES(name), name_si=VALUES(name_si),
+          `INSERT INTO products (id, code, barcode, name, name_si, category_id, unit, price, cost, reorder_level, image, shelf_life_days, expiry_alert_days, name_ta)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+           ON DUPLICATE KEY UPDATE image=COALESCE(VALUES(image), image), shelf_life_days=COALESCE(VALUES(shelf_life_days), shelf_life_days), expiry_alert_days=COALESCE(VALUES(expiry_alert_days), expiry_alert_days), barcode=VALUES(barcode), name=VALUES(name), name_si=VALUES(name_si), name_ta=VALUES(name_ta),
              category_id=VALUES(category_id), unit=VALUES(unit), price=VALUES(price), cost=VALUES(cost),
              reorder_level=VALUES(reorder_level), active=1, updated_at=NOW(3)`, [uid(), ...f])
         res.affectedRows === 1 ? created++ : updated++ // MySQL: 1 = inserted, 2 = updated

@@ -1,6 +1,7 @@
 // Column additions for databases created by an earlier version: [table, column, DDL].
 export const COLUMN_MIGRATIONS = [
   // Expiry: each product has a typical shelf life; each stock receipt (batch) gets its own expiry date.
+  ['products', 'name_ta', 'ALTER TABLE products ADD COLUMN name_ta VARCHAR(200) NULL AFTER name_si'],
   ['products', 'shelf_life_days', 'ALTER TABLE products ADD COLUMN shelf_life_days INT NULL AFTER reorder_level'],
   ['products', 'expiry_alert_days', 'ALTER TABLE products ADD COLUMN expiry_alert_days INT NULL AFTER shelf_life_days'],
   // Returns / add-ons
@@ -66,6 +67,7 @@ export const SCHEMA_STATEMENTS = [
     barcode        VARCHAR(64) NULL UNIQUE,
     name           VARCHAR(200) NOT NULL,
     name_si        VARCHAR(200) NULL,
+    name_ta        VARCHAR(200) NULL,
     category_id    CHAR(36) NULL,
     unit           VARCHAR(8) NOT NULL DEFAULT 'kg',
     price          DECIMAL(12,2) NOT NULL DEFAULT 0,

@@ -28,7 +28,7 @@ function QtyPicker({ product, onAdd, onClose }) {
   return (
     <Modal title={product.name} onClose={onClose}>
       <img className="picker-img" src={productImg(product)} alt="" />
-      <p className="muted">{money(product.price)} per {product.unit}{product.name_si ? ` · ${product.name_si}` : ''}</p>
+      <p className="muted">{money(product.price)} per {product.unit}{product.name_si ? ` · ${product.name_si}` : ''}{product.name_ta ? ` · ${product.name_ta}` : ''}</p>
       {isKg && (
         <div className="quick">
           {QUICK_G.map((g) => <button key={g} className="btn" onClick={() => add(g)}>{g >= 1000 ? `${g / 1000} kg` : `${g} g`}</button>)}
@@ -129,7 +129,7 @@ export default function POS() {
     const s = q.trim().toLowerCase()
     return products.filter((p) =>
       (cat === 'all' || p.category_id === cat) &&
-      (!s || [p.name, p.name_si, p.code, p.barcode].some((x) => x && String(x).toLowerCase().includes(s))))
+      (!s || [p.name, p.name_si, p.name_ta, p.code, p.barcode].some((x) => x && String(x).toLowerCase().includes(s))))
   }, [products, q, cat])
 
   function addQty(p, qty) {
@@ -347,6 +347,7 @@ export default function POS() {
                 <div className="pbody">
                   <b>{p.name}</b>
                   {p.name_si && <span className="si">{p.name_si}</span>}
+                  {p.name_ta && <span className="si">{p.name_ta}</span>}
                   <span className="price">{money(p.price)}<small> / {p.unit}</small></span>
                 </div>
               </button>

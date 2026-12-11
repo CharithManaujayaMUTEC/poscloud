@@ -75,7 +75,7 @@ export const DEFAULTS = {
       title: 'Run your shop from one smart POS.', highlight: 'smart POS',
       subtitle: 'Sales, stock, staff and profit in one place. Works offline too.',
       primaryCta: 'Start free trial', secondaryCta: 'See pricing',
-      points: ['No developer needed', 'Online in minutes', 'Sells offline, syncs later'],
+      points: ['No developer needed', 'Online in minutes', 'Sells offline, syncs later', 'English · සිංහල · தமிழ்'],
       image: '',
     },
     nodev: {
@@ -103,6 +103,9 @@ export const DEFAULTS = {
         { icon: 'receipt', title: 'Your own branding', text: 'Logo, colours, receipts.' },
         { icon: 'store', title: 'Multiple branches', text: 'Many shops, one account.' },
         { icon: 'barcode', title: 'Barcodes & labels', text: 'Scan and print labels.' },
+        { icon: 'users', title: 'English, Sinhala & Tamil', text: 'Product names in 3 languages.' },
+        { icon: 'receipt', title: 'Returns & refunds', text: 'Handle returns, restock easily.' },
+        { icon: 'leaf', title: 'Works on any device', text: 'Phone, tablet or computer.' },
       ],
     },
     steps: { title: '', items: [] },
