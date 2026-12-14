@@ -23,7 +23,7 @@ ok(cfg.plans.length === 3 && cfg.general.siteName === 'TestCloud', 'site config 
 const [starter, pro] = [cfg.plans[0], cfg.plans[1]]
 
 // two free workspaces -> isolation
-const mk = (ws) => call('POST', 'site/signup', { businessName: ws.toUpperCase() + ' Shop', ownerName: 'Owner ' + ws, email: `${ws}@example.com`, workspace: ws, password: 'secret1234', planId: starter.id, cycle: 'monthly' })
+const mk = (ws) => call('POST', 'site/signup', { businessName: ws.toUpperCase() + ' Shop', ownerName: 'Owner ' + ws, email: `${ws}@example.com`, workspace: ws, password: 'secret1234', planId: starter.id, cycle: 'monthly', agree: true })
 ok((await mk('shopa')).d?.activated === true, 'free signup A activated')
 ok((await mk('shopb')).d?.activated === true, 'free signup B activated')
 ok((await mk('shopa')).status === 409, 'duplicate workspace rejected')
@@ -67,7 +67,7 @@ await call('PUT', 'admin/settings/payments', again.payments, A) // masked value 
 ok((await call('GET', 'site/config')).d.payments.payhere === true, 'payhere enabled; secret preserved after masked re-save')
 
 // paid plan -> invoice -> PayHere notify
-const su = await call('POST', 'site/signup', { businessName: 'Paid Shop', ownerName: 'Pat', email: 'pat@example.com', workspace: 'paidshop', password: 'secret1234', planId: pro.id, cycle: 'monthly' })
+const su = await call('POST', 'site/signup', { businessName: 'Paid Shop', ownerName: 'Pat', email: 'pat@example.com', workspace: 'paidshop', password: 'secret1234', planId: pro.id, cycle: 'monthly', agree: true })
 ok(su.d?.activated === false && su.d.token, 'paid plan creates invoice')
 const inv = (await call('GET', `site/invoice/${su.d.token}`)).d
 ok(Math.abs(inv.invoice.total - pro.price_monthly * 1.1) < 0.01, 'tax added to invoice total')
@@ -83,7 +83,7 @@ ok(lp.status === 200 && lp.d.subscription.state === 'active', 'paid workspace pr
 ok((await call('GET', 'finance/summary?from=2026-01-01&to=2027-01-01&fromDate=2026-01-01&toDate=2027-01-01', undefined, lp.d.token)).status === 200, 'pro plan has finance')
 
 // bank transfer flow
-const su2 = await call('POST', 'site/signup', { businessName: 'Bank Shop', ownerName: 'Bo', email: 'bo@example.com', workspace: 'bankshop', password: 'secret1234', planId: pro.id, cycle: 'yearly' })
+const su2 = await call('POST', 'site/signup', { businessName: 'Bank Shop', ownerName: 'Bo', email: 'bo@example.com', workspace: 'bankshop', password: 'secret1234', planId: pro.id, cycle: 'yearly', agree: true })
 ok((await call('POST', `site/invoice/${su2.d.token}/bank`, { note: 'paid' })).status === 200, 'bank slip submitted')
 const list = (await call('GET', 'admin/invoices?status=awaiting_review', undefined, A)).d
 ok(list.length === 1, 'invoice awaiting review')

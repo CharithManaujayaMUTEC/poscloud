@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSite } from './SiteContext.jsx'
 import { Logo } from './Landing.jsx'
 import { publicApi, money } from '../shared/http.js'
+import { Notice } from './Landing.jsx'
 import GoogleButton, { OrDivider } from '../shared/GoogleButton.jsx'
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
@@ -43,7 +44,7 @@ export default function Signup() {
     setErr('')
     setBusy(true)
     try {
-      const r = await publicApi.post('site/signup', f)
+      const r = await publicApi.post('site/signup', { ...f, agree })
       if (r.activated) nav(`/welcome?workspace=${encodeURIComponent(r.workspace)}${r.trial ? `&trial=${r.trial}` : ''}`)
       else nav(`/checkout/${r.token}`)
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
@@ -82,6 +83,7 @@ export default function Signup() {
               </label>
               <label className="fld"><span>Password</span><input required type="password" minLength={8} value={f.password} onChange={up('password')} /><small>At least 8 characters. Your username will be “owner”.</small></label>
               {err && <div className="alert bad">{err}</div>}
+              <Notice text={cfg.general.purchaseNotice} />
               <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14, fontSize: 13 }}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
                 <span>I agree to the {cfg.general.termsText ? <Link to="/terms" target="_blank">terms</Link> : 'terms'} and {cfg.general.privacyText ? <Link to="/privacy" target="_blank">privacy policy</Link> : 'privacy policy'}.</span>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { publicApi, money, fileToDataUrl } from '../shared/http.js'
-import { Logo } from './Landing.jsx'
+import { Logo, Notice } from './Landing.jsx'
+import { Link } from 'react-router-dom'
 
 export default function Checkout() {
   const { token } = useParams()
@@ -10,6 +11,7 @@ export default function Checkout() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [bank, setBank] = useState(false)
+  const [ok, setOk] = useState(false)
   const [note, setNote] = useState('')
   const [slip, setSlip] = useState(null)
   const [slipName, setSlipName] = useState('')
@@ -74,11 +76,15 @@ export default function Checkout() {
               {i.reject_reason && <div className="alert bad">Your previous bank transfer was not confirmed: {i.reject_reason}</div>}
               {err && <div className="alert bad">{err}</div>}
               {!bank ? (
-                <div className="paym">
+                <>
+                <Notice text={d.general.purchaseNotice} />
+                <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 14px', fontSize: 13 }}><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /><span>I have read and accept the {d.general.termsText ? <Link to="/terms" target="_blank">terms</Link> : 'terms'} and understand the notice above.</span></label>
+                <div className="paym" style={ok ? undefined : { opacity: .5, pointerEvents: 'none' }}>
                   {methods.payhere && <button disabled={busy} onClick={payHere}><span style={{ fontSize: 24 }}>💳</span><span>Pay by card<small>Secure online payment via PayHere</small></span></button>}
                   {methods.bank && <button onClick={() => setBank(true)}><span style={{ fontSize: 24 }}>🏦</span><span>Bank transfer<small>Transfer and upload the slip - activated after we confirm</small></span></button>}
                   {!methods.payhere && !methods.bank && <div className="alert warn">No payment method is available right now. Please contact {d.general.supportEmail || 'support'}.</div>}
                 </div>
+                </>
               ) : (
                 <form onSubmit={sendBank}>
                   <div className="bank">

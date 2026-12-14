@@ -32,6 +32,14 @@ export function Header() {
   )
 }
 
+export function Notice({ text }) {
+  const lines = String(text || '').split('\n').map((x) => x.trim()).filter(Boolean)
+  if (!lines.length) return null
+  return (
+    <div className="notice"><b>Please note before you buy</b><ul>{lines.map((x) => <li key={x}>{x}</li>)}</ul></div>
+  )
+}
+
 export function Footer() {
   const { cfg } = useSite()
   if (!cfg) return null

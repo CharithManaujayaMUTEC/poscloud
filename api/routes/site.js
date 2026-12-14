@@ -28,7 +28,7 @@ route('GET', 'site/config', { public: true }, async () => {
       siteName: g.siteName, tagline: g.tagline, primaryColor: g.primaryColor, darkColor: g.darkColor, logo: g.logo,
       supportEmail: g.supportEmail, supportPhone: g.supportPhone, address: g.address, whatsapp: g.whatsapp,
       currency: g.currency, currencySymbol: g.currencySymbol, signupOpen: g.signupOpen,
-      termsText: g.termsText, privacyText: g.privacyText,
+      termsText: g.termsText, privacyText: g.privacyText, purchaseNotice: g.purchaseNotice,
     },
     billing: { taxPercent: s.billing.taxPercent, taxLabel: s.billing.taxLabel },
     payments: { payhere: !!(s.payments.payhere.enabled && s.payments.payhere.merchantId && s.payments.payhere.merchantSecret), bank: !!s.payments.bank.enabled },
@@ -49,6 +49,7 @@ route('GET', 'site/slug-check', { public: true }, async ({ query: q }) => {
 route('POST', 'site/signup', { public: true }, async ({ body, req }) => {
   const s = await getSettings()
   if (!s.general.signupOpen) throw new HttpError(403, 'Sign-ups are currently closed')
+  if (body.agree !== true) throw new HttpError(400, 'Please accept the terms and privacy policy to continue')
   const slug = need(body.workspace, 'Workspace code is required').toLowerCase()
   if (!SLUG_RE.test(slug) || RESERVED.has(slug)) throw new HttpError(400, 'Workspace code must be 3-30 letters, numbers or dashes and not reserved')
   const email = need(body.email, 'Email is required').toLowerCase()
@@ -103,7 +104,7 @@ route('GET', 'site/invoice/:token', { public: true }, async ({ params }) => {
       payhere: !!(s.payments.payhere.enabled && s.payments.payhere.merchantId && s.payments.payhere.merchantSecret),
       bank: b.enabled ? { bankName: b.bankName, accountName: b.accountName, accountNumber: b.accountNumber, branch: b.branch, instructions: b.instructions } : null,
     },
-    general: { siteName: s.general.siteName, primaryColor: s.general.primaryColor, currencySymbol: s.general.currencySymbol, supportEmail: s.general.supportEmail },
+    general: { siteName: s.general.siteName, primaryColor: s.general.primaryColor, currencySymbol: s.general.currencySymbol, supportEmail: s.general.supportEmail, purchaseNotice: s.general.purchaseNotice, termsText: s.general.termsText },
   }
 })
 

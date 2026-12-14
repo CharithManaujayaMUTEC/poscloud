@@ -56,6 +56,7 @@ export const DEFAULTS = {
     supportEmail: '', supportPhone: '', address: '', whatsapp: '',
     currency: 'LKR', currencySymbol: 'Rs', timezone: 'Asia/Colombo',
     signupOpen: true, publicUrl: '', termsText: '', privacyText: '',
+    purchaseNotice: 'All subscription fees are non-refundable.\nKeep your own backups and records. We are not responsible for lost or unsynced data.\nThe service is provided as is, with no guarantee of uptime. We pay no compensation for losses.',
   },
   billing: {
     taxPercent: 0, taxLabel: 'Tax', graceDays: 3, invoicePrefix: 'INV-',
