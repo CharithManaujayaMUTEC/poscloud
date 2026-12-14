@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import { createHash } from 'node:crypto'
 import { verifyGoogle } from '../_lib/google.js'
 import { rawQuery, runInTenant, ensureTenantSchema, query, uid } from '../_lib/db.js'
 import { HttpError, loadUser, signToken } from '../_lib/auth.js'
@@ -64,6 +65,11 @@ route('POST', 'site/signup', { public: true }, async ({ body, req }) => {
     businessName: need(body.businessName, 'Business name is required'), ownerName: need(body.ownerName, 'Your name is required'),
     email, phone: nullable(body.phone), slug, password, planId: plan.id, cycle,
   })
+  // Proof of acceptance: who, when, from where, and exactly which terms and notice they saw.
+  await rawQuery(
+    `INSERT INTO terms_acceptances (id, tenant_id, business, name, email, ip, user_agent, terms_hash, notice) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    [uid(), t.id, t.business_name, t.owner_name, t.owner_email, clientIp(req), String(req.headers['user-agent'] || '').slice(0, 300),
+      createHash('sha256').update(String(s.general.termsText || '') + '\n--\n' + String(s.general.privacyText || '')).digest('hex'), s.general.purchaseNotice || null])
   const base = await publicBase(req)
   const vars = {
     ownerName: t.owner_name, businessName: t.business_name, workspace: slug, planName: plan.name, cycle,

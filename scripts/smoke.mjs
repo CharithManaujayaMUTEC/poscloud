@@ -27,6 +27,13 @@ const mk = (ws) => call('POST', 'site/signup', { businessName: ws.toUpperCase() 
 ok((await mk('shopa')).d?.activated === true, 'free signup A activated')
 ok((await mk('shopb')).d?.activated === true, 'free signup B activated')
 ok((await mk('shopa')).status === 409, 'duplicate workspace rejected')
+ok((await call('POST', 'site/signup', { businessName: 'No Agree', ownerName: 'N', email: 'na@example.com', workspace: 'noagree', password: 'secret1234', planId: starter.id, cycle: 'monthly' })).status === 400, 'signup without accepting terms rejected')
+{
+  const tl = (await call('GET', 'admin/tenants', undefined, A)).d
+  const row = (tl.rows || tl).find((x) => x.slug === 'shopa')
+  const det = (await call('GET', `admin/tenants/${row.id}`, undefined, A)).d
+  ok(det.acceptances?.length === 1 && det.acceptances[0].name === 'Owner shopa' && det.acceptances[0].email === 'shopa@example.com' && det.acceptances[0].accepted_at && det.acceptances[0].terms_hash?.length === 64, 'terms acceptance recorded with name, email, time')
+}
 const la = await call('POST', 'auth/login', { workspace: 'shopa', username: 'owner', password: 'secret1234' })
 const lb = await call('POST', 'auth/login', { workspace: 'shopb', username: 'owner', password: 'secret1234' })
 ok(la.status === 200 && lb.status === 200, 'tenant logins')

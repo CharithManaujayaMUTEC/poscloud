@@ -137,4 +137,18 @@ export const PLATFORM_STATEMENTS = [
     created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     INDEX admin_audit_idx (created_at)
   ) ${T}`,
+
+  `CREATE TABLE IF NOT EXISTS terms_acceptances (
+    id           CHAR(36) NOT NULL PRIMARY KEY,
+    tenant_id    CHAR(36) NOT NULL,
+    business     VARCHAR(150) NOT NULL,
+    name         VARCHAR(150) NOT NULL,
+    email        VARCHAR(190) NOT NULL,
+    accepted_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    ip           VARCHAR(64) NULL,
+    user_agent   VARCHAR(300) NULL,
+    terms_hash   CHAR(64) NULL,
+    notice       TEXT NULL,
+    INDEX terms_acc_tenant (tenant_id)
+  ) ${T}`,
 ]

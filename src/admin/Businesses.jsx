@@ -174,6 +174,13 @@ export function BusinessDetail() {
       </div>
 
       <div className="a-card a-scroll">
+        <h2>Terms accepted</h2>
+        <table className="a-tbl"><thead><tr><th>Name</th><th>Email</th><th>Accepted at</th><th>IP</th><th>Terms fingerprint</th></tr></thead>
+          <tbody>{(d.acceptances || []).map((a, k) => <tr key={k} title={a.notice || ''}><td>{a.name}</td><td>{a.email}</td><td>{fmtDT(a.accepted_at)}</td><td>{a.ip || '—'}</td><td className="muted sm">{(a.terms_hash || '').slice(0, 12)}</td></tr>)}
+            {!(d.acceptances || []).length && <tr><td colSpan={5} className="muted">No record (created by an admin, or before this was tracked).</td></tr>}</tbody></table>
+      </div>
+
+      <div className="a-card a-scroll">
         <div className="gap" style={{ justifyContent: 'space-between' }}><h2>Invoices</h2>
           <button className="a-btn sm" onClick={() => act(async () => { const p = plans.find((x) => x.id === f.planId) || plans[0]; await api.post(`admin/tenants/${id}/invoice`, { planId: p.id, cycle: f.billingCycle }) }, 'Invoice created')}>+ New invoice</button></div>
         <table className="a-tbl"><thead><tr><th>Number</th><th>Plan</th><th>Total</th><th>Status</th><th>Created</th><th>Paid</th></tr></thead>

@@ -132,8 +132,9 @@ route('GET', 'admin/tenants/:id', A, async ({ params }) => {
   if (!t) throw new HttpError(404, 'Business not found')
   const raw = (await rawQuery('SELECT prefix, notes FROM tenants WHERE id = $1', [params.id])).rows[0]
   const invoices = (await rawQuery('SELECT id, number, plan_name, cycle, total, currency, status, method, created_at, paid_at, period_end FROM invoices WHERE tenant_id = $1 ORDER BY created_at DESC', [params.id])).rows
+  const acceptances = (await rawQuery('SELECT name, email, accepted_at, ip, user_agent, terms_hash, notice FROM terms_acceptances WHERE tenant_id = $1 ORDER BY accepted_at DESC', [params.id])).rows
   const entry = await getTenant(params.id)
-  return { ...t, notes: raw.notes, invoices, usage: await tenantUsage({ ...t, prefix: raw.prefix }), subscription: await subscriptionState(entry.t, entry.plan) }
+  return { ...t, notes: raw.notes, invoices, acceptances, usage: await tenantUsage({ ...t, prefix: raw.prefix }), subscription: await subscriptionState(entry.t, entry.plan) }
 })
 
 route('POST', 'admin/tenants', A, async ({ admin, body }) => {
