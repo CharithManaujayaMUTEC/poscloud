@@ -22,12 +22,16 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'mark.png', 'logo.png'],
       manifest: {
-        name: 'POS', short_name: 'POS', description: 'Offline-first point of sale',
+        name: 'PosCloud POS', short_name: 'PosCloud', description: 'Offline-first point of sale',
         theme_color: '#16a34a', background_color: '#f3f6f4', display: 'standalone',
         start_url: '/app/', scope: '/app/',
-        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
         // Only the POS (/app/) is an installable offline app; the marketing site and admin always load fresh.

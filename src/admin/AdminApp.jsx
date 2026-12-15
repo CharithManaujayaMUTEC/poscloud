@@ -109,7 +109,7 @@ export default function AdminApp() {
     <Ctx.Provider value={{ api, admin, isOwner, logout }}>
       <div className="adm">
         <aside className={`a-side ${open ? 'open' : ''}`}>
-          <div className="a-brand"><i><Icon name="store" size={18} /></i>{cfg?.general.siteName || 'Admin'}</div>
+          <div className="a-brand"><i style={{ background: '#fff', padding: 4 }}><img src="/mark.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></i>{cfg?.general.siteName || 'Admin'}</div>
           <nav className="a-nav">
             {NAV.filter((n) => !n[4] || isOwner).map(([to, label, icon, end]) => (
               <NavLink key={to} to={to} end={!!end} className={({ isActive }) => (isActive ? 'on' : '')}>

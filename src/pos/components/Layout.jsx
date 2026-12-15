@@ -43,7 +43,7 @@ function SyncBadge() {
 export function BrandMark() {
   const b = useBranding()
   if (b.logo) return <img className="brand-logo-img" src={b.logo} alt="" />
-  return <span className="logo"><Icon name="leaf" size={22} strokeWidth={2} /></span>
+  return <img className="brand-logo-img" src="/mark.png" alt="" style={{ padding: 5 }} />
 }
 
 export default function Layout({ children }) {

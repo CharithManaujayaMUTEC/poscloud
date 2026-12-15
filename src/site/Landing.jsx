@@ -9,7 +9,7 @@ export function Logo({ light }) {
   const g = cfg?.general
   return (
     <Link to="/" className="logo" style={light ? { color: '#fff' } : undefined}>
-      {g?.logo ? <img src={g.logo} alt={g.siteName} /> : <><i><Icon name="store" size={20} strokeWidth={2} /></i>{g?.siteName || ''}</>}
+      {(g?.logo || '/logo.png') ? <img src={g?.logo || '/logo.png'} alt={g?.siteName || 'PosCloud'} /> : <><i><Icon name="store" size={20} strokeWidth={2} /></i>{g?.siteName || ''}</>}
     </Link>
   )
 }
