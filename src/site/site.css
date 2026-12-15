@@ -25,6 +25,7 @@ button, input, textarea, select { font: inherit; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; color: var(--ink); padding: 8px 16px 8px 4px; }
 .logo i { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, var(--brand), var(--brand-d)); display: grid; place-items: center; color: #fff; font-style: normal; box-shadow: 0 8px 18px -8px var(--brand); }
 .logo img { height: 36px; }
+.ftr .logo img { background: #fff; border-radius: 10px; padding: 6px 10px; height: 46px; }
 .navpill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 34px; background: var(--dark); border-radius: 999px; padding: 13px 28px; }
 .navpill a { color: #d7d4ee; font-weight: 600; font-size: 14px; } .navpill a:hover { color: #fff; }
 .hdr .sbtn.primary { padding: 11px 22px; }

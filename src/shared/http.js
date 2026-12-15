@@ -26,7 +26,7 @@ export function makeHttp(getToken, onUnauthorized) {
 }
 export const publicApi = makeHttp(null)
 export const money = (symbol, n) => `${symbol || ''} ${Number(n || 0).toLocaleString('en-LK', { maximumFractionDigits: 2 })}`.trim()
-export const fileToDataUrl = (file, maxSide = 0, quality = 0.85) => new Promise((resolve, reject) => {
+export const fileToDataUrl = (file, maxSide = 0, quality = 0.85, keepAlpha = false) => new Promise((resolve, reject) => {
   const r = new FileReader()
   r.onerror = () => reject(new Error('Could not read the file'))
   r.onload = () => {
@@ -37,7 +37,8 @@ export const fileToDataUrl = (file, maxSide = 0, quality = 0.85) => new Promise(
       const c = document.createElement('canvas')
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      resolve(c.toDataURL('image/jpeg', quality))
+      // JPEG has no transparency (it turns transparent areas black), so logos stay PNG.
+      resolve(keepAlpha && /png|webp|gif/.test(file.type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', quality))
     }
     img.onerror = () => reject(new Error('Not a valid image'))
     img.src = r.result

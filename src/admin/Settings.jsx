@@ -63,7 +63,7 @@ export default function Settings() {
   async function pickFile(e, path, side) {
     const file = e.target.files[0]
     if (!file) return
-    try { set(path, await fileToDataUrl(file, side, 0.9)) } catch (x) { setMsg({ kind: 'bad', text: x.message }) }
+    try { set(path, await fileToDataUrl(file, side, 0.9, true)) } catch (x) { setMsg({ kind: 'bad', text: x.message }) }
   }
 
   if (!draft) return <p className="muted">{msg ? <Alert kind="bad">{msg.text}</Alert> : 'Loading…'}</p>
@@ -80,7 +80,7 @@ export default function Settings() {
             <Field label="Brand colour"><input type="color" {...bind('primaryColor')} style={{ height: 42, padding: 4 }} /></Field>
             <Field label="Dark colour (hero, nav, footer)"><input type="color" {...bind('darkColor')} style={{ height: 42, padding: 4 }} /></Field>
             <Field label="Logo (optional)" hint="Replaces the text logo. PNG/SVG/JPG, small.">
-              <input type="file" accept="image/*" onChange={(e) => pickFile(e, 'logo', 240)} />{g('logo') && <span className="gap"><img src={g('logo')} alt="" height={34} /><button type="button" className="a-btn sm" onClick={() => set('logo', '')}>Remove</button></span>}</Field>
+              <input type="file" accept="image/*" onChange={(e) => pickFile(e, 'logo', 520)} />{g('logo') && <span className="gap"><img src={g('logo')} alt="" height={34} /><button type="button" className="a-btn sm" onClick={() => set('logo', '')}>Remove</button></span>}</Field>
           </div>
           <div className="a-row3"><Field label="Support email"><input type="email" {...bind('supportEmail')} /></Field><Field label="Support phone"><input {...bind('supportPhone')} /></Field><Field label="WhatsApp"><input {...bind('whatsapp')} /></Field></div>
           <Field label="Address"><input {...bind('address')} /></Field>
