@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { publicApi, money, fileToDataUrl } from '../shared/http.js'
 import { Logo, Notice } from './Landing.jsx'
 import { Link } from 'react-router-dom'
+import { trackOnce, track, flag, flagged } from './track.js'
 
 export default function Checkout() {
   const { token } = useParams()
@@ -32,6 +33,15 @@ export default function Checkout() {
 
   useEffect(() => { if (ph && formRef.current) formRef.current.submit() }, [ph])
 
+  // Ad tracking: checkout opened, and a purchase only when this browser really started a payment (or came back from PayHere).
+  useEffect(() => {
+    if (!d) return
+    const i = d.invoice, val = { value: Number(i.total) || 0, currency: i.currency || 'LKR', content_name: i.plan_name }
+    if (i.status === 'paid') {
+      if (sp.get('returned') || flagged('pay_' + token)) trackOnce('purchase_' + token, 'Purchase', val)
+    } else if (i.status !== 'awaiting_review') trackOnce('checkout_' + token, 'InitiateCheckout', val)
+  }, [d, token])
+
   if (err && !d) return <div className="formpage"><div className="wrap"><div className="fgrid one"><div className="fcard"><div className="alert bad">{err}</div></div></div></div></div>
   if (!d) return <div className="wrap" style={{ padding: 60 }}>Loading…</div>
   const { invoice: i, methods } = d
@@ -40,7 +50,7 @@ export default function Checkout() {
 
   async function payHere() {
     setErr(''); setBusy(true)
-    try { setPh(await publicApi.post(`site/invoice/${token}/payhere`)) } catch (e) { setErr(e.message); setBusy(false) }
+    try { flag('pay_' + token, '1'); track('AddPaymentInfo', { value: Number(i.total) || 0, currency: i.currency || 'LKR' }); setPh(await publicApi.post(`site/invoice/${token}/payhere`)) } catch (e) { setErr(e.message); setBusy(false) }
   }
   async function pickSlip(e) {
     const file = e.target.files[0]
@@ -49,7 +59,7 @@ export default function Checkout() {
   }
   async function sendBank(e) {
     e.preventDefault(); setErr(''); setBusy(true)
-    try { await publicApi.post(`site/invoice/${token}/bank`, { note, slip }); await load(); setBank(false) } catch (x) { setErr(x.message) } finally { setBusy(false) }
+    try { await publicApi.post(`site/invoice/${token}/bank`, { note, slip }); track('AddPaymentInfo', { value: Number(i.total) || 0, currency: i.currency || 'LKR', content_name: 'bank transfer' }); await load(); setBank(false) } catch (x) { setErr(x.message) } finally { setBusy(false) }
   }
 
   return (

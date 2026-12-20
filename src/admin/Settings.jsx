@@ -86,6 +86,7 @@ export default function Settings() {
           <Field label="Address"><input {...bind('address')} /></Field>
           <div className="a-row3"><Field label="Currency code" hint="e.g. LKR, USD (PayHere supports LKR & USD)"><input {...bind('currency')} /></Field><Field label="Currency symbol"><input {...bind('currencySymbol')} /></Field>
             <Field label="Public website URL" hint="Used in emails & payment callbacks, e.g. https://pos.example.com. Leave empty to detect automatically."><input {...bind('publicUrl')} placeholder="https://" /></Field></div>
+          <Field label="Meta (Facebook/Instagram) Pixel ID" hint="Numbers only, from Meta Events Manager. Tracks visits, sign-ups and purchases for your ads. Leave empty to turn tracking off."><input {...bind('metaPixelId')} inputMode="numeric" placeholder="e.g. 1234567890123456" /></Field>
           <Check checked={g('signupOpen')} onChange={(v) => set('signupOpen', v)}>Allow new businesses to sign up</Check>
           <Field label="Purchase notice (shown before signup and payment, one point per line)"><textarea rows={4} {...bind('purchaseNotice')} /></Field>
           <Field label="Terms of service text (optional)"><textarea rows={4} {...bind('termsText')} /></Field>

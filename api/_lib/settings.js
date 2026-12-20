@@ -55,7 +55,7 @@ export const DEFAULTS = {
     primaryColor: '#6d3ff2', darkColor: '#0f0e24', logo: '',
     supportEmail: '', supportPhone: '', address: '', whatsapp: '',
     currency: 'LKR', currencySymbol: 'Rs', timezone: 'Asia/Colombo',
-    signupOpen: true, publicUrl: '', termsText: '', privacyText: '',
+    signupOpen: true, publicUrl: '', metaPixelId: '', termsText: '', privacyText: '',
     purchaseNotice: 'All subscription fees are non-refundable.\nKeep your own backups and records. We are not responsible for lost or unsynced data.\nThe service is provided as is, with no guarantee of uptime. We pay no compensation for losses.',
   },
   billing: {

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { publicApi } from '../shared/http.js'
+import { initPixel } from './track.js'
 
 const Ctx = createContext(null)
 export const useSite = () => useContext(Ctx)
@@ -17,6 +18,7 @@ export function SiteProvider({ children }) {
   useEffect(() => {
     if (!cfg) return
     const g = cfg.general
+    initPixel(g.metaPixelId)
     const root = document.documentElement.style
     const p = /^#[0-9a-f]{6}$/i.test(g.primaryColor) ? g.primaryColor : '#6d3ff2'
     const d = /^#[0-9a-f]{6}$/i.test(g.darkColor) ? g.darkColor : '#0f0e24'

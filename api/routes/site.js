@@ -30,6 +30,7 @@ route('GET', 'site/config', { public: true }, async () => {
       supportEmail: g.supportEmail, supportPhone: g.supportPhone, address: g.address, whatsapp: g.whatsapp,
       currency: g.currency, currencySymbol: g.currencySymbol, signupOpen: g.signupOpen,
       termsText: g.termsText, privacyText: g.privacyText, purchaseNotice: g.purchaseNotice,
+      metaPixelId: /^\d{5,20}$/.test(String(g.metaPixelId || '').trim()) ? String(g.metaPixelId).trim() : '',
     },
     billing: { taxPercent: s.billing.taxPercent, taxLabel: s.billing.taxLabel },
     payments: { payhere: !!(s.payments.payhere.enabled && s.payments.payhere.merchantId && s.payments.payhere.merchantSecret), bank: !!s.payments.bank.enabled },

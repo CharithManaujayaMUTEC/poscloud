@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes, Link } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, Link, useLocation } from 'react-router-dom'
+import { trackPage } from './track.js'
 import '@fontsource-variable/plus-jakarta-sans'
 import './site.css'
 import { SiteProvider, useSite } from './SiteContext.jsx'
@@ -47,10 +48,18 @@ function NotFound() {
   return <div className="wrap" style={{ padding: 80, textAlign: 'center' }}><Logo /><h2>Page not found</h2><Link to="/" className="sbtn primary">Home</Link></div>
 }
 
+function PageViews() {
+  const { pathname } = useLocation()
+  const first = React.useRef(true)
+  React.useEffect(() => { if (first.current) { first.current = false; return } if (!pathname.startsWith('/admin')) trackPage() }, [pathname])
+  return null
+}
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <SiteProvider>
+        <PageViews />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/pricing" element={<Landing />} />

@@ -4,6 +4,7 @@ import { useSite } from './SiteContext.jsx'
 import { Logo } from './Landing.jsx'
 import { publicApi, money } from '../shared/http.js'
 import { Notice } from './Landing.jsx'
+import { track } from './track.js'
 import GoogleButton, { OrDivider } from '../shared/GoogleButton.jsx'
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
@@ -45,6 +46,7 @@ export default function Signup() {
     setBusy(true)
     try {
       const r = await publicApi.post('site/signup', { ...f, agree })
+      track('CompleteRegistration', { content_name: plan?.name, value: r.activated ? 0 : price, currency: cfg.general.currency || 'LKR', status: true })
       if (r.activated) nav(`/welcome?workspace=${encodeURIComponent(r.workspace)}${r.trial ? `&trial=${r.trial}` : ''}`)
       else nav(`/checkout/${r.token}`)
     } catch (e2) { setErr(e2.message) } finally { setBusy(false) }
