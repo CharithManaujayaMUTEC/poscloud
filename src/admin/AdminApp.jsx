@@ -6,6 +6,7 @@ import { useSite } from '../site/SiteContext.jsx'
 import Icon from '../pos/components/Icon.jsx'
 import { Alert, Field, fmtDT } from './ui.jsx'
 import Dashboard from './Dashboard.jsx'
+import Traffic from './Traffic.jsx'
 import { Businesses, BusinessDetail } from './Businesses.jsx'
 import { Plans, Invoices, Messages, Staff, Logs } from './Pages.jsx'
 import Settings from './Settings.jsx'
@@ -71,7 +72,7 @@ function Bell({ api }) {
 }
 
 const NAV = [
-  ['/admin', 'Dashboard', 'chart', true], ['/admin/businesses', 'Businesses', 'store'], ['/admin/invoices', 'Payments', 'card'],
+  ['/admin', 'Dashboard', 'chart', true], ['/admin/traffic', 'Traffic & marketing', 'chart'], ['/admin/businesses', 'Businesses', 'store'], ['/admin/invoices', 'Payments', 'card'],
   ['/admin/plans', 'Plans & pricing', 'tag', false, true], ['/admin/messages', 'Messages', 'receipt'],
   ['/admin/settings', 'Settings', 'shield', false, true], ['/admin/staff', 'Admin users', 'users', false, true], ['/admin/logs', 'Activity', 'log'],
 ]
@@ -127,6 +128,7 @@ export default function AdminApp() {
           <div className="a-content">
             <Routes>
               <Route index element={<Dashboard />} />
+              <Route path="traffic" element={<Traffic />} />
               <Route path="businesses" element={<Businesses />} />
               <Route path="businesses/:id" element={<BusinessDetail />} />
               <Route path="invoices" element={<Invoices />} />

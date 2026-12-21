@@ -158,6 +158,26 @@ route('POST', 'site/payhere/notify', { public: true }, async ({ body, req }) => 
   return { ok: true }
 })
 
+// ---------- first-party analytics (called by the public site; failures are silent) ----------
+const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|facebot|preview|headless|lighthouse|pingdom|monitor|curl|wget|python-requests/i
+const EVENT_TYPES = new Set(['pageview', 'click', 'signup', 'checkout', 'payment_info', 'purchase'])
+const clip = (v, n) => { const s = String(v ?? '').trim().slice(0, n); return s || null }
+route('POST', 'site/collect', { public: true }, async ({ body, req }) => {
+  const ua = String(req.headers['user-agent'] || '')
+  if (!body || BOT_RE.test(ua) || !EVENT_TYPES.has(body.type)) return { ok: true }
+  const vid = clip(body.vid, 40), sid = clip(body.sid, 40)
+  if (!vid || !sid) return { ok: true }
+  const device = /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|android|iphone/i.test(ua) ? 'mobile' : 'desktop'
+  const country = clip(req.headers['x-vercel-ip-country'], 2)
+  const value = Number.isFinite(Number(body.value)) ? Number(body.value) : null
+  await rawQuery(
+    `INSERT INTO site_events (vid, sid, type, path, label, value, ref_host, utm_source, utm_medium, utm_campaign, utm_content, fbclid, device, country)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+    [vid, sid, body.type, clip(body.path, 120), clip(body.label, 120), value, clip(body.ref, 120)?.toLowerCase() || null,
+     clip(body.us, 80)?.toLowerCase() || null, clip(body.um, 80)?.toLowerCase() || null, clip(body.uc, 120), clip(body.ut, 120), body.fb ? 1 : 0, device, country?.toUpperCase() || null])
+  return { ok: true }
+})
+
 route('POST', 'site/contact', { public: true }, async ({ body, req }) => {
   const name = need(body.name, 'Name is required').slice(0, 150)
   const email = need(body.email, 'Email is required')

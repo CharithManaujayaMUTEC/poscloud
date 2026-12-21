@@ -391,3 +391,57 @@ route('GET', 'admin/logs', A, async () => (await rawQuery('SELECT * FROM admin_a
 
 // ---------- scheduled job (Vercel cron or any pinger); idempotent ----------
 route('GET', 'cron/daily', { public: true }, async () => runDailyJobs())
+
+// ---------- traffic & marketing analytics ----------
+const channelOf = (r) => {
+  const src = r.us || '', med = r.um || '', ref = r.ref || ''
+  if (r.fb || /^(facebook|fb|instagram|ig|meta)$/.test(src) || /(cpc|paid|ad|ads)/.test(med)) return 'Meta ads'
+  if (/whatsapp|wa\.me/.test(src + ref)) return 'WhatsApp'
+  if (/facebook|instagram|fb\.com|l\.facebook/.test(ref)) return 'Facebook / Instagram (free)'
+  if (/linkedin|lnkd/.test(src + ref)) return 'LinkedIn'
+  if (/google/.test(src + ref)) return 'Google'
+  if (/youtube|youtu\.be/.test(src + ref)) return 'YouTube'
+  if (src) return `Other (${src})`
+  if (ref) return `Other (${ref})`
+  return 'Direct'
+}
+const tally = (map, key, add) => { const o = map.get(key) || { name: key, visitors: 0, signups: 0, purchases: 0 }; o.visitors += 1; o.signups += add.su ? 1 : 0; o.purchases += add.pu ? 1 : 0; map.set(key, o) }
+route('GET', 'admin/analytics', A, async ({ query: q }) => {
+  const days = Math.min(365, Math.max(1, parseInt(q.days, 10) || 30))
+  const [vis, daily, pages, clicks, bySid] = await Promise.all([
+    rawQuery(`SELECT vid, MAX(utm_source) AS us, MAX(utm_medium) AS um, MAX(utm_campaign) AS uc, MAX(ref_host) AS ref, MAX(fbclid) AS fb, MAX(device) AS device, MAX(country) AS country,
+        SUM(type='pageview') AS pv, SUM(type='click') AS cl, SUM(type='pageview' AND path='/signup') AS sp, SUM(type='signup') AS su,
+        SUM(type='checkout') AS co, SUM(type='purchase') AS pu, COALESCE(SUM(CASE WHEN type='purchase' THEN value END),0) AS rev
+      FROM site_events WHERE ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY vid LIMIT 100000`, [days]),
+    rawQuery(`SELECT DATE_FORMAT(ts, '%Y-%m-%d') AS d, COUNT(DISTINCT vid) AS visitors, SUM(type='pageview') AS pageviews, SUM(type='click') AS clicks,
+        SUM(type='signup') AS signups, SUM(type='purchase') AS purchases
+      FROM site_events WHERE ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY d ORDER BY d`, [days]),
+    rawQuery(`SELECT path, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM site_events WHERE type='pageview' AND ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY path ORDER BY views DESC LIMIT 10`, [days]),
+    rawQuery(`SELECT label, COUNT(*) AS n FROM site_events WHERE type='click' AND label IS NOT NULL AND ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY label ORDER BY n DESC LIMIT 12`, [days]),
+    rawQuery(`SELECT sid, SUM(type='pageview') AS pv, SUM(type='click') AS cl FROM site_events WHERE ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY sid LIMIT 100000`, [days]),
+  ])
+  const n = (v) => Number(v) || 0
+  const channels = new Map(), campaigns = new Map(), devices = new Map(), countries = new Map()
+  const funnel = { visitors: 0, signupPage: 0, signedUp: 0, checkout: 0, paid: 0 }
+  let revenue = 0, pageviews = 0, clickTotal = 0
+  for (const r of vis.rows) {
+    const add = { su: n(r.su) > 0, pu: n(r.pu) > 0 }
+    funnel.visitors++; if (n(r.sp) > 0) funnel.signupPage++; if (add.su) funnel.signedUp++; if (n(r.co) > 0) funnel.checkout++; if (add.pu) funnel.paid++
+    revenue += n(r.rev); pageviews += n(r.pv); clickTotal += n(r.cl)
+    tally(channels, channelOf(r), add)
+    if (r.uc) tally(campaigns, r.uc, add)
+    tally(devices, r.device || 'unknown', add)
+    tally(countries, r.country || 'Unknown', add)
+  }
+  const top = (m, k = 10) => [...m.values()].sort((a, b) => b.visitors - a.visitors).slice(0, k)
+  const sessions = bySid.rows.length
+  const bounced = bySid.rows.filter((s) => n(s.pv) <= 1 && n(s.cl) === 0).length
+  return {
+    days,
+    kpis: { visitors: funnel.visitors, sessions, pageviews, clicks: clickTotal, signups: funnel.signedUp, purchases: funnel.paid, revenue,
+      conversion: funnel.visitors ? (funnel.signedUp / funnel.visitors) * 100 : 0, bounceRate: sessions ? (bounced / sessions) * 100 : 0 },
+    funnel, daily: daily.rows.map((r) => ({ d: r.d, visitors: n(r.visitors), pageviews: n(r.pageviews), clicks: n(r.clicks), signups: n(r.signups), purchases: n(r.purchases) })),
+    channels: top(channels), campaigns: top(campaigns), devices: top(devices), countries: top(countries),
+    pages: pages.rows.map((r) => ({ path: r.path, views: n(r.views), visitors: n(r.visitors) })), clicks: clicks.rows.map((r) => ({ label: r.label, n: n(r.n) })),
+  }
+})

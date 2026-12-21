@@ -151,4 +151,27 @@ export const PLATFORM_STATEMENTS = [
     notice       TEXT NULL,
     INDEX terms_acc_tenant (tenant_id)
   ) ${T}`,
+
+  // First-party website analytics (no cookies, no IP stored). One row per page view / click / funnel step.
+  `CREATE TABLE IF NOT EXISTS site_events (
+    id        BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    ts        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    vid       VARCHAR(40) NOT NULL,
+    sid       VARCHAR(40) NOT NULL,
+    type      VARCHAR(20) NOT NULL,
+    path      VARCHAR(120) NULL,
+    label     VARCHAR(120) NULL,
+    value     DECIMAL(12,2) NULL,
+    ref_host  VARCHAR(120) NULL,
+    utm_source   VARCHAR(80) NULL,
+    utm_medium   VARCHAR(80) NULL,
+    utm_campaign VARCHAR(120) NULL,
+    utm_content  VARCHAR(120) NULL,
+    fbclid    TINYINT(1) NOT NULL DEFAULT 0,
+    device    VARCHAR(10) NULL,
+    country   VARCHAR(2) NULL,
+    INDEX se_ts (ts),
+    INDEX se_vid (vid),
+    INDEX se_type_ts (type, ts)
+  ) ${T}`,
 ]

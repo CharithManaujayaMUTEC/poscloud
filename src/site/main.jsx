@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes, Link, useLocation } from 'react-router-dom'
-import { trackPage } from './track.js'
+import { trackPage, hit, initClicks } from './track.js'
 import '@fontsource-variable/plus-jakarta-sans'
 import './site.css'
 import { SiteProvider, useSite } from './SiteContext.jsx'
@@ -51,7 +51,12 @@ function NotFound() {
 function PageViews() {
   const { pathname } = useLocation()
   const first = React.useRef(true)
-  React.useEffect(() => { if (first.current) { first.current = false; return } if (!pathname.startsWith('/admin')) trackPage() }, [pathname])
+  React.useEffect(() => {
+    if (pathname.startsWith('/admin')) return
+    initClicks()
+    // the Meta Pixel sends its own first PageView when it starts; every later route change is sent here
+    if (first.current) { first.current = false; hit('pageview') } else trackPage()
+  }, [pathname])
   return null
 }
 
