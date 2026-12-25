@@ -219,6 +219,7 @@ export default function Landing() {
           <div className="sz-grid">
             {SIZES.map((x) => <div className="sz" key={x.t}><i><Icon name={x.icon} size={26} /></i><b>{x.t}</b><span>{x.s}</span></div>)}
           </div>
+          <p className="anywhere">Run it from anywhere, on anything: desktop, laptop, tablet or your mobile phone.</p>
         </section>
 
         {s.trust.names.length > 0 && <div className="trust"><span>{s.trust.label}</span>{s.trust.names.map((n) => <span key={n}>{n}</span>)}</div>}

@@ -188,3 +188,5 @@ button, input, textarea, select { font: inherit; }
   .sticky-cta .sbtn { flex: 1; } .sticky-cta .wa { background: #25d366; color: #fff; font-weight: 800; padding: 15px 20px; border-radius: 999px; display: inline-flex; align-items: center; }
   .ftr { padding-bottom: 90px; }
 }
+
+.sizes .anywhere { text-align: center; margin: 22px auto 0; font-weight: 700; color: var(--brand); max-width: 560px; }
