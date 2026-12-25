@@ -495,3 +495,13 @@ body { background: var(--page); }
 .dz-tl { left: 0; top: 34%; width: 34%; } .dz-tr { right: 0; top: 26%; width: 24%; }
 .dz-pc { left: 43%; top: 50%; width: 14.5%; }
 .dz-kb { left: 60%; top: 77%; width: 20%; } .dz-ms { left: 84%; top: 76.5%; }
+
+/* v6: all devices stand on one table */
+.dz { aspect-ratio: 1 / .62; }
+.dz-mon { top: auto; bottom: 7cqw; left: 25%; width: 50%; z-index: 2; }
+.dz-tab { top: auto; bottom: 7cqw; z-index: 3; }
+.dz-tl { left: 1%; width: 31%; }
+.dz-tr { right: 1%; left: auto; width: 22%; }
+.dz-table { position: absolute; left: -2%; right: -2%; bottom: 3cqw; height: 4.4cqw; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(70,60,150,.30), rgba(70,60,150,.10) 55%, transparent 72%); filter: blur(.6cqw); }
+.dz-table::before { content: ''; position: absolute; left: 4%; right: 4%; top: 48%; height: .18cqw; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); }
+.dz .gchip.c1 { right: 2%; bottom: -3%; } .dz .gchip.c2 { left: 3%; bottom: -3%; }
