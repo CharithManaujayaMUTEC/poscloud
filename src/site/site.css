@@ -505,3 +505,6 @@ body { background: var(--page); }
 .dz-table { position: absolute; left: -2%; right: -2%; bottom: 3cqw; height: 4.4cqw; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(70,60,150,.30), rgba(70,60,150,.10) 55%, transparent 72%); filter: blur(.6cqw); }
 .dz-table::before { content: ''; position: absolute; left: 4%; right: 4%; top: 48%; height: .18cqw; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); }
 .dz .gchip.c1 { right: 2%; bottom: -3%; } .dz .gchip.c2 { left: 3%; bottom: -3%; }
+
+/* v6b: phone back, standing on the table in front */
+.dz-pc { left: 44.5%; top: auto; bottom: 4.6cqw; width: 11%; z-index: 5; }

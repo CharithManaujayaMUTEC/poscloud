@@ -179,6 +179,7 @@ function DeviceMock() {
       <div className="dz-tab dz-tl"><div className="dz-tab-in"><i className="dz-cam" /><img src="/shots/tab.jpg" alt="POS on tablet" /></div></div>
       <div className="dz-tab dz-tr"><div className="dz-tab-in"><i className="dz-cam" /><img src="/shots/ptab.jpg" alt="Dashboard on tablet" /></div></div>
       <div className="dz-table" />
+      <Phone cls="dz-pc" src="/shots/ph-dash.jpg" alt="Dashboard on phone" />
       <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
       <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
     </div>
