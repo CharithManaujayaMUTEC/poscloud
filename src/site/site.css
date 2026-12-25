@@ -508,3 +508,8 @@ body { background: var(--page); }
 
 /* v6b: phone back, standing on the table in front */
 .dz-pc { left: 44.5%; top: auto; bottom: 4.6cqw; width: 11%; z-index: 5; }
+
+/* v6c: larger cluster, phone beside the right tablet */
+.dz-mon { left: 21%; width: 51%; }
+.dz-pc { left: 65.5%; bottom: 7cqw; width: 11.5%; }
+@media (min-width: 901px) { .dz { width: 110%; margin-left: -2%; } }
