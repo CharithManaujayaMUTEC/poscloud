@@ -169,13 +169,17 @@ const Phone = ({ cls, src, alt }) => (
 )
 function DeviceMock() {
   return (
-    <div className="dz" aria-label="PosCloud dashboard on laptop, tablet and phone">
+    <div className="dz" aria-label="PosCloud dashboard on desktop, tablets and phone">
       <div className="dz-glow" />
-      <Laptop cls="dz-a" src="/shots/dash.jpg" alt="Dashboard" />
-      <Laptop cls="dz-b" src="/shots/stock.jpg" alt="Inventory" />
-      <Phone cls="dz-pl" src="/shots/ph-pos.jpg" alt="POS on phone" />
-      <Phone cls="dz-pr" src="/shots/ph-dash.jpg" alt="Dashboard on phone" />
-      <div className="dz-tab"><div className="dz-tab-in"><i className="dz-cam" /><img src="/shots/tab.jpg" alt="POS on tablet" /></div></div>
+      <div className="dz-mon">
+        <div className="dz-lid"><i className="dz-cam" /><img src="/shots/dash.jpg" alt="Dashboard" /></div>
+        <div className="dz-chin"><i /></div>
+        <div className="dz-neck" /><div className="dz-foot" />
+      </div>
+      <div className="dz-kb" /><div className="dz-ms" />
+      <div className="dz-tab dz-tl"><div className="dz-tab-in"><i className="dz-cam" /><img src="/shots/tab.jpg" alt="POS on tablet" /></div></div>
+      <div className="dz-tab dz-tr"><div className="dz-tab-in"><i className="dz-cam" /><img src="/shots/ptab.jpg" alt="Dashboard on tablet" /></div></div>
+      <Phone cls="dz-pc" src="/shots/ph-dash.jpg" alt="Dashboard on phone" />
       <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
       <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
     </div>
