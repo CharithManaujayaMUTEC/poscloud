@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
 import { rawQuery, rawTx, runInTenant, ensureTenantSchema, uid, withLock } from './db.js'
-import { getSettings } from './settings.js'
+import { getSettings, activePromo } from './settings.js'
 import { notify, publicBase } from './mailer.js'
 import { HttpError } from './auth.js'
 import { ALL_PERMISSIONS } from '../../shared/permissions.js'
@@ -91,10 +91,12 @@ export async function provisionTenant(t) {
 }
 
 // ---- invoices ----
-export async function createInvoice({ tenant, plan, cycle, description }) {
+export async function createInvoice({ tenant, plan, cycle, description, promo = false }) {
   const s = await getSettings()
-  const price = cycle === 'yearly' ? Number(plan.price_yearly) : Number(plan.price_monthly)
-  if (!(price >= 0)) throw new HttpError(400, 'This plan has no price for that billing cycle')
+  const list = cycle === 'yearly' ? Number(plan.price_yearly) : Number(plan.price_monthly)
+  if (!(list >= 0)) throw new HttpError(400, 'This plan has no price for that billing cycle')
+  const sale = promo && list > 0 ? activePromo(s) : null
+  const price = sale ? Math.round(list * (100 - sale.percent)) / 100 : list
   const taxRate = Number(s.billing.taxPercent) || 0
   const tax = Math.round(price * taxRate) / 100
   const total = Math.round((price + tax) * 100) / 100
@@ -102,7 +104,7 @@ export async function createInvoice({ tenant, plan, cycle, description }) {
   await rawQuery(
     `INSERT INTO invoices (id, tenant_id, plan_id, plan_name, cycle, description, amount, tax, total, currency, pay_token)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-    [id, tenant.id, plan.id, plan.name, cycle, description || `${plan.name} plan - ${cycle === 'yearly' ? '1 year' : '1 month'}`, price, tax, total, s.general.currency, uid()])
+    [id, tenant.id, plan.id, plan.name, cycle, description || `${plan.name} plan - ${cycle === 'yearly' ? '1 year' : '1 month'}${sale ? ` (${sale.label}: ${sale.percent}% off)` : ''}`, price, tax, total, s.general.currency, uid()])
   const row = (await rawQuery('SELECT * FROM invoices WHERE id = $1', [id])).rows[0]
   const number = `${s.billing.invoicePrefix || 'INV-'}${String(row.seq).padStart(5, '0')}`
   await rawQuery('UPDATE invoices SET number = $2 WHERE id = $1', [id, number])

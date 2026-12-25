@@ -152,6 +152,10 @@ export default function Settings() {
           <h2>Billing rules</h2>
           <div className="a-row3"><Field label="Tax / VAT %" hint="Added on top of plan prices. 0 = none."><input {...num('taxPercent')} step="0.01" /></Field><Field label="Tax label"><input {...bind('taxLabel')} /></Field><Field label="Invoice number prefix"><input {...bind('invoicePrefix')} /></Field></div>
           <Field label="Grace period (days)" hint="After a subscription ends the shop can keep selling for this long (with a warning), then it is locked until renewed."><input {...num('graceDays')} /></Field>
+          <h3>Sale / discount</h3>
+          <Check checked={g('promo.enabled')} onChange={(v) => set('promo.enabled', v)}>Run a sale: take a percentage off new purchases of every paid plan</Check>
+          <div className="a-row3"><Field label="Discount %"><input {...num('promo.percent')} step="1" /></Field><Field label="Sale name (shown on the site)"><input {...bind('promo.label')} placeholder="Christmas offer" /></Field>
+            <Field label="Last day of the sale" hint="Sri Lanka time. Empty = no end date."><input type="date" {...bind('promo.endsAt')} /></Field></div>
           <Check checked={g('allowTrialWithoutPayment')} onChange={(v) => set('allowTrialWithoutPayment', v)}>Start free trials immediately without payment (for plans that have trial days)</Check>
         </>}
 

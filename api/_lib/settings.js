@@ -61,6 +61,7 @@ export const DEFAULTS = {
   billing: {
     taxPercent: 0, taxLabel: 'Tax', graceDays: 3, invoicePrefix: 'INV-',
     allowTrialWithoutPayment: true, yearlyMonthsFree: 2,
+    promo: { enabled: true, percent: 10, label: 'Christmas offer', endsAt: '2026-12-31' },
   },
   payments: {
     payhere: { enabled: false, sandbox: true, merchantId: '', merchantSecret: '' },
@@ -239,4 +240,13 @@ export async function seedDefaultPlans() {
       [randomUUID(), p.slug, p.name, p.tagline, p.price_monthly, p.price_yearly, p.trial_days, p.max_branches, p.max_users, p.max_products,
         JSON.stringify(p.features), JSON.stringify(p.highlights), p.popular, p.sort_order])
   }
+}
+
+// A running sale: a percentage off new purchases of every paid plan until the end of `endsAt` (Sri Lanka time).
+export function activePromo(settings) {
+  const p = settings.billing?.promo
+  const pct = Number(p?.percent)
+  if (!p?.enabled || !(pct > 0 && pct < 100)) return null
+  if (p.endsAt && /^\d{4}-\d{2}-\d{2}$/.test(p.endsAt) && Date.now() > Date.parse(`${p.endsAt}T23:59:59+05:30`)) return null
+  return { percent: pct, label: String(p.label || 'Special offer').slice(0, 60), endsAt: p.endsAt || '' }
 }

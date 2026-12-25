@@ -5,6 +5,7 @@ import { Logo } from './Landing.jsx'
 import { publicApi, money } from '../shared/http.js'
 import { Notice } from './Landing.jsx'
 import { track } from './track.js'
+import { salePrice } from './promo.js'
 import GoogleButton, { OrDivider } from '../shared/GoogleButton.jsx'
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30)
@@ -35,7 +36,9 @@ export default function Signup() {
   const plan = useMemo(() => cfg?.plans.find((p) => p.id === f.planId), [cfg, f.planId])
   if (!cfg) return <div className="wrap" style={{ padding: 60 }}>Loading…</div>
   const sym = cfg.general.currencySymbol
-  const price = plan ? (f.cycle === 'yearly' ? plan.price_yearly : plan.price_monthly) : 0
+  const list = plan ? (f.cycle === 'yearly' ? plan.price_yearly : plan.price_monthly) : 0
+  const sale = cfg.billing.promo
+  const price = salePrice(list, sale)
   const free = plan && plan.price_monthly === 0 && plan.price_yearly === 0
   const trial = plan && !free && plan.trial_days > 0
   const tax = Math.round(price * (cfg.billing.taxPercent || 0)) / 100
@@ -100,7 +103,7 @@ export default function Signup() {
                   <label key={p.id} className={f.planId === p.id ? 'on' : ''}>
                     <input type="radio" name="plan" checked={f.planId === p.id} onChange={() => setF({ ...f, planId: p.id })} />
                     <span style={{ flex: 1 }}><b>{p.name}</b><br /><small style={{ color: 'var(--muted)' }}>{p.tagline}</small></span>
-                    <b>{p.price_monthly === 0 && p.price_yearly === 0 ? 'Free' : money(sym, f.cycle === 'yearly' ? p.price_yearly : p.price_monthly)}</b>
+                    <b>{p.price_monthly === 0 && p.price_yearly === 0 ? 'Free' : money(sym, salePrice(f.cycle === 'yearly' ? p.price_yearly : p.price_monthly, sale))}</b>
                   </label>
                 ))}
               </div>
@@ -108,7 +111,8 @@ export default function Signup() {
                 {['monthly', 'yearly'].map((c) => <button type="button" key={c} className={f.cycle === c ? 'on' : ''} onClick={() => setF({ ...f, cycle: c })}>{c === 'monthly' ? 'Monthly' : 'Yearly'}</button>)}
               </div>}
               <div className="sum">
-                <div><span>{plan?.name} ({f.cycle})</span><span>{free ? 'Free' : money(sym, price)}</span></div>
+                <div><span>{plan?.name} ({f.cycle})</span><span>{free ? 'Free' : money(sym, list)}</span></div>
+                {!free && sale && list > 0 && <div style={{ color: '#0a7d4f', fontWeight: 700 }}><span>🎄 {sale.label} (-{sale.percent}%)</span><span>-{money(sym, list - price)}</span></div>}
                 {tax > 0 && <div><span>{cfg.billing.taxLabel} ({cfg.billing.taxPercent}%)</span><span>{money(sym, tax)}</span></div>}
                 <div className="t"><span>{trial && cfg ? 'Due after trial' : 'Total'}</span><span>{free ? money(sym, 0) : money(sym, price + tax)}</span></div>
               </div>

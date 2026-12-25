@@ -169,3 +169,21 @@ button, input, textarea, select { font: inherit; }
 
 .notice { background: #fff7e6; border: 1px solid #ffd99a; border-radius: 14px; padding: 12px 16px; margin: 0 0 14px; font-size: 13px; color: #5c4400; }
 .notice b { display: block; margin-bottom: 4px; } .notice ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+
+/* promo bar, size cards, sale prices, sticky mobile CTA */
+.promobar { background: linear-gradient(90deg, #b3202f, #e0344a 50%, #b3202f); color: #fff; text-align: center; padding: 9px 14px; font-size: 14px; display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.promobar a { background: #fff; color: #b3202f; font-weight: 800; border-radius: 999px; padding: 4px 14px; font-size: 13px; }
+.sizes { padding: 44px 0 6px; text-align: center; } .sizes h2 { font-size: clamp(24px, 4vw, 34px); margin: 0 0 22px; }
+.sz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sz { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 14px 30px -22px rgba(40, 20, 120, .4); }
+.sz i { width: 54px; height: 54px; border-radius: 16px; background: var(--brand-l); color: var(--brand); display: grid; place-items: center; margin-bottom: 4px; font-style: normal; }
+.sz b { font-size: 18px; } .sz span { color: var(--muted); font-size: 14px; }
+.pcard { position: relative; } .pcard .off { position: absolute; top: 14px; left: 14px; background: #e0344a; color: #fff; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+.pcard .was { text-decoration: line-through; opacity: .55; font-weight: 700; margin-top: 8px; }
+.sticky-cta { display: none; }
+@media (max-width: 768px) {
+  .sz-grid { grid-template-columns: 1fr; }
+  .sticky-cta { display: flex; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  .sticky-cta .sbtn { flex: 1; } .sticky-cta .wa { background: #25d366; color: #fff; font-weight: 800; padding: 15px 20px; border-radius: 999px; display: inline-flex; align-items: center; }
+  .ftr { padding-bottom: 90px; }
+}

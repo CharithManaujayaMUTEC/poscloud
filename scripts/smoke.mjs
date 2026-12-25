@@ -77,7 +77,10 @@ ok((await call('GET', 'site/config')).d.payments.payhere === true, 'payhere enab
 const su = await call('POST', 'site/signup', { businessName: 'Paid Shop', ownerName: 'Pat', email: 'pat@example.com', workspace: 'paidshop', password: 'secret1234', planId: pro.id, cycle: 'monthly', agree: true })
 ok(su.d?.activated === false && su.d.token, 'paid plan creates invoice')
 const inv = (await call('GET', `site/invoice/${su.d.token}`)).d
-ok(Math.abs(inv.invoice.total - pro.price_monthly * 1.1) < 0.01, 'tax added to invoice total')
+const promo = (await call('GET', 'site/config')).d.billing.promo
+ok(promo && promo.percent === 10, 'christmas sale is active by default')
+ok(Math.abs(inv.invoice.total - pro.price_monthly * (1 - promo.percent / 100) * 1.1) < 0.01, 'sale discount applied, then tax added to invoice total')
+ok(/10% off/.test(inv.invoice.description), 'invoice says it was discounted')
 ok((await call('POST', 'auth/login', { workspace: 'paidshop', username: 'owner', password: 'secret1234' })).status === 401, 'unpaid workspace cannot sign in')
 const form = (await call('POST', `site/invoice/${su.d.token}/payhere`)).d
 ok(form.fields.hash && form.action.includes('sandbox'), 'payhere form built')

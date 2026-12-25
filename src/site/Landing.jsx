@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../pos/components/Icon.jsx'
 import { useSite } from './SiteContext.jsx'
 import { money } from '../shared/http.js'
+import { salePrice, endsText, waLink } from './promo.js'
 
 export function Logo({ light }) {
   const { cfg } = useSite()
@@ -11,6 +12,15 @@ export function Logo({ light }) {
     <Link to="/" className="logo" style={light ? { color: '#fff' } : undefined}>
       {(g?.logo || '/logo.png') ? <img src={g?.logo || '/logo.png'} alt={g?.siteName || 'PosCloud'} /> : <><i><Icon name="store" size={20} strokeWidth={2} /></i>{g?.siteName || ''}</>}
     </Link>
+  )
+}
+
+export function PromoBar() {
+  const { cfg } = useSite()
+  const p = cfg?.billing.promo
+  if (!p || !cfg.general.signupOpen) return null
+  return (
+    <div className="promobar"><span>🎄 <b>{p.label}</b> · {p.percent}% off every plan{endsText(p) ? ` · until ${endsText(p)}` : ''}</span><Link to="/signup">Claim offer →</Link></div>
   )
 }
 
@@ -84,11 +94,14 @@ export function Pricing({ compact }) {
         {cfg.plans.map((p) => {
           const price = cycle === 'yearly' ? p.price_yearly : p.price_monthly
           const free = p.price_monthly === 0 && p.price_yearly === 0
+          const sale = !free && cfg.billing.promo
           return (
             <div key={p.id} className={`pcard ${p.popular ? 'pop' : ''}`}>
               {p.popular && <span className="tag">Most Popular</span>}
+              {sale && <span className="off">-{sale.percent}%</span>}
               <h3>{p.name}</h3><div className="tg">{p.tagline}</div>
-              <div className="amount">{free ? 'Free' : money(sym, price)}{!free && <small> /{cycle === 'yearly' ? 'year' : 'month'}</small>}</div>
+              {sale && <div className="was">{money(sym, price)}</div>}
+              <div className="amount">{free ? 'Free' : money(sym, salePrice(price, sale))}{!free && <small> /{cycle === 'yearly' ? 'year' : 'month'}</small>}</div>
               {p.trial_days > 0 && !free && <small style={{ opacity: .8 }}>{p.trial_days}-day free trial</small>}
               <ul>{p.highlights.map((h) => <li key={h}>{h}</li>)}</ul>
               <button className={`sbtn block ${p.popular ? 'primary' : ''}`} disabled={!cfg.general.signupOpen}
@@ -109,6 +122,11 @@ const PHOTOS = [
   { id: '1604719312566-8912e9227c6a', label: 'Groceries & supermarkets', icon: 'boxes' },
   { id: '1556742049-0cfed4f6a45d', label: 'Retail & boutiques', icon: 'cart' },
   { id: '1528698827591-e19ccd7bc23d', label: 'Corner shops & cafes', icon: 'store' },
+]
+const SIZES = [
+  { t: 'Small shops', s: 'Sell faster, stop the guesswork', icon: 'cart' },
+  { t: 'Growing businesses', s: 'More staff, more branches, one view', icon: 'trend' },
+  { t: 'Large chains', s: 'Control stock and profit everywhere', icon: 'store' },
 ]
 const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
@@ -164,6 +182,7 @@ export default function Landing() {
   const s = cfg.site
   return (
     <>
+      <PromoBar />
       <Header />
       <div className="wrap">
         <section className="hero dark">
@@ -193,6 +212,13 @@ export default function Landing() {
               <figcaption><i><Icon name={p.icon} size={18} /></i>{p.label}</figcaption>
             </figure>
           ))}
+        </section>
+
+        <section className="sizes" aria-label="For every business">
+          <h2>Every business deserves a POS</h2>
+          <div className="sz-grid">
+            {SIZES.map((x) => <div className="sz" key={x.t}><i><Icon name={x.icon} size={26} /></i><b>{x.t}</b><span>{x.s}</span></div>)}
+          </div>
         </section>
 
         {s.trust.names.length > 0 && <div className="trust"><span>{s.trust.label}</span>{s.trust.names.map((n) => <span key={n}>{n}</span>)}</div>}
@@ -289,6 +315,21 @@ export default function Landing() {
         </section>
       </div>
       <Footer />
+      <StickyCta />
     </>
+  )
+}
+
+// Mobile: one thumb-reach bar that keeps the sign-up (and WhatsApp) one tap away.
+function StickyCta() {
+  const { cfg } = useSite()
+  if (!cfg?.general.signupOpen) return null
+  const p = cfg.billing.promo
+  const wa = waLink(cfg.general.whatsapp, 'Hi, I would like to know more about PosCloud')
+  return (
+    <div className="sticky-cta">
+      <Link to="/signup" className="sbtn primary lg">{p ? `Start now · ${p.percent}% off` : 'Get started'}</Link>
+      {wa && <a href={wa} className="wa" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">WhatsApp</a>}
+    </div>
   )
 }

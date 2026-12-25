@@ -4,7 +4,7 @@ import { verifyGoogle } from '../_lib/google.js'
 import { rawQuery, runInTenant, ensureTenantSchema, query, uid } from '../_lib/db.js'
 import { HttpError, loadUser, signToken } from '../_lib/auth.js'
 import { route, need, nullable, isEmail, log } from '../_lib/router.js'
-import { getSettings, maskSecrets } from '../_lib/settings.js'
+import { getSettings, maskSecrets, activePromo } from '../_lib/settings.js'
 import { notify, publicBase } from '../_lib/mailer.js'
 import {
   planOut, isFreePlan, createTenant, createInvoice, settleInvoice, activateWithoutPayment, getTenant, subscriptionState, fmtMoney, forgetTenant,
@@ -32,7 +32,7 @@ route('GET', 'site/config', { public: true }, async () => {
       termsText: g.termsText, privacyText: g.privacyText, purchaseNotice: g.purchaseNotice,
       metaPixelId: /^\d{5,20}$/.test(String(g.metaPixelId || '').trim()) ? String(g.metaPixelId).trim() : '',
     },
-    billing: { taxPercent: s.billing.taxPercent, taxLabel: s.billing.taxLabel },
+    billing: { taxPercent: s.billing.taxPercent, taxLabel: s.billing.taxLabel, promo: activePromo(s) },
     payments: { payhere: !!(s.payments.payhere.enabled && s.payments.payhere.merchantId && s.payments.payhere.merchantSecret), bank: !!s.payments.bank.enabled },
     google: { enabled: !!(s.google.enabled && s.google.clientId), clientId: s.google.enabled ? s.google.clientId : '' },
     site: s.site,
@@ -83,7 +83,7 @@ route('POST', 'site/signup', { public: true }, async ({ body, req }) => {
     await notify('signup', { ...vars, total: fmtMoney(s, 0), payUrl: `${base}/app/` }, { customerEmail: null, req, link: `/admin/businesses/${t.id}` })
     return { activated: true, workspace: slug, trial: trial ? plan.trial_days : 0 }
   }
-  const inv = await createInvoice({ tenant: t, plan: planOut(plan), cycle })
+  const inv = await createInvoice({ tenant: t, plan: planOut(plan), cycle, promo: true })
   await notify('signup', { ...vars, total: fmtMoney(s, inv.total), payUrl: `${base}/checkout/${inv.pay_token}` }, { customerEmail: t.owner_email, req, link: `/admin/businesses/${t.id}` })
   return { activated: false, token: inv.pay_token }
 })
@@ -280,6 +280,6 @@ route('POST', 'billing/checkout', { exempt: true, perm: 'billing.manage' }, asyn
   }
   const open = (await rawQuery(
     "SELECT * FROM invoices WHERE tenant_id=$1 AND plan_id=$2 AND cycle=$3 AND status IN ('pending','failed') ORDER BY created_at DESC LIMIT 1", [tenant.t.id, plan.id, cycle])).rows[0]
-  const inv = open || await createInvoice({ tenant: tenant.t, plan: p, cycle })
+  const inv = open || await createInvoice({ tenant: tenant.t, plan: p, cycle, promo: true })
   return { token: inv.pay_token }
 })
