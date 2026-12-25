@@ -394,3 +394,29 @@ body { background: var(--page); }
 @media (max-width: 900px) { .dxs { max-width: 560px; margin: 8px auto 0; font-size: 1.85cqw; } }
 @media (prefers-reduced-motion: reduce) { .dx-stage, .dx { animation: none !important; } }
 @media (max-width: 900px) { .dxs .gchip.c1 { left: 3%; } .dxs .gchip.c2 { right: 3%; } }
+
+/* ===== Floating device collage (laptops + phones) ===== */
+.hdr .logo img { mix-blend-mode: normal; }
+.dxs { aspect-ratio: 1 / 1; font-size: 1.9cqw; perspective: 1800px; }
+.dx-stage { animation: dxsway 16s ease-in-out infinite alternate; }
+@keyframes dxsway { from { transform: rotateY(-5deg) rotateX(2deg); } to { transform: rotateY(5deg) rotateX(0deg); } }
+@keyframes dxf { 0%,100% { translate: 0 0 var(--z, 0px); } 50% { translate: 0 -2.5% var(--z, 0px); } }
+.dx { translate: 0 0 var(--z, 0px); }
+.dx-scr { border: .45em solid #0b0b17; border-radius: .9em .9em .1em .1em; aspect-ratio: 16 / 10.4; box-shadow: 0 0 0 .1em #3a3a56; background: #f7f5ff; }
+.dx-deck { position: relative; height: 7.4em; margin: 0 -5%; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); background: linear-gradient(#e3e4f2, #9c9ebb); border-radius: 0 0 1.4em 1.4em; box-shadow: 0 2.6em 3em -1em rgba(30,20,100,.6); }
+.dx-deck::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: .5em; background: linear-gradient(#f4f5fc, #b9bbd4); }
+.dx-keys { position: absolute; left: 10%; right: 10%; top: 1em; height: 3.4em; border-radius: .5em; background-color: #171826; background-image: repeating-linear-gradient(90deg, transparent 0 1.55em, #4a4b66 1.55em 1.7em), repeating-linear-gradient(180deg, transparent 0 .82em, #4a4b66 .82em .95em); box-shadow: inset 0 0 0 .2em #101120; }
+.dx-pad { position: absolute; left: 36%; right: 36%; bottom: .6em; height: 1.6em; border-radius: .5em; background: linear-gradient(#cfd1e6, #b4b6d2); box-shadow: inset 0 0 0 .1em #a3a5c4; }
+.dx-a { left: 22%; top: 3%; width: 58%; --z: 0px; font-size: 1.12em; }
+.dx-b { left: 0; bottom: 3%; width: 50%; --z: 80px; transform: rotateY(16deg) rotateZ(-1.5deg); animation-delay: -3s; }
+.dx-scr-b .dx-main { gap: .55em; padding-top: 1.1em; }
+.dx-chart-s { min-height: 3em; }
+.dx-bar { display: grid; grid-template-columns: 3em 1fr; gap: .6em; align-items: center; font-size: .9em; color: var(--muted); } .dx-bar i { height: .65em; background: #ece8ff; border-radius: 9px; overflow: hidden; } .dx-bar u { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), #38a0ff); border-radius: 9px; }
+.dx-phone { aspect-ratio: 9 / 18.6; width: 17%; left: auto; bottom: auto; translate: 0 0 var(--z); }
+.dx-pl { left: 8%; top: 2%; --z: 120px; transform: rotateY(24deg) rotateZ(-9deg); animation-delay: -1s; }
+.dx-pr { right: 0; top: 30%; --z: 140px; transform: rotateY(-24deg) rotateZ(7deg); animation-delay: -2.5s; }
+.dx-pl .dx-grid { grid-template-columns: repeat(2, 1fr); gap: .4em; } .dx-pl .dx-grid span { font-size: 1.3em; } .dx-pl .dx-grid b { font-size: .75em; }
+.dx-pl .dx-charge { font-size: .75em; padding: .4em; }
+.dxs .gchip.c1 { left: auto; right: 3%; top: auto; bottom: 12%; --z: 170px; }
+.dxs .gchip.c2 { left: 1%; right: auto; top: 40%; --z: 170px; }
+@media (max-width: 900px) { .dxs { max-width: 520px; } .dx-deck { height: 6.4em; } }

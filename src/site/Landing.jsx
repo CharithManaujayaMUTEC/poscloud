@@ -5,12 +5,38 @@ import { useSite } from './SiteContext.jsx'
 import { money } from '../shared/http.js'
 import { salePrice, endsText, waLink } from './promo.js'
 
+function useCleanLogo(src, on) {
+  const [out, setOut] = useState(src)
+  useEffect(() => {
+    setOut(src)
+    if (!on || !src) return
+    const im = new Image()
+    im.crossOrigin = 'anonymous'
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0)
+        const d = x.getImageData(0, 0, c.width, c.height), px = d.data
+        for (let i = 0; i < px.length; i += 4) {
+          const m = Math.min(px[i], px[i + 1], px[i + 2])
+          if (m > 214) { const k = Math.max(0, (252 - m) / 38); px[i + 3] = Math.min(px[i + 3], Math.round(k * 255)) }
+        }
+        x.putImageData(d, 0, 0); setOut(c.toDataURL('image/png'))
+      } catch { /* keep original */ }
+    }
+    im.src = src
+  }, [src, on])
+  return out
+}
+
 export function Logo({ light }) {
   const { cfg } = useSite()
   const g = cfg?.general
+  const raw = g?.logo || '/logo.png'
+  const img = useCleanLogo(raw, !light)
   return (
     <Link to="/" className="logo" style={light ? { color: '#fff' } : undefined}>
-      {(g?.logo || '/logo.png') ? <img src={g?.logo || '/logo.png'} alt={g?.siteName || 'PosCloud'} /> : <><i><Icon name="store" size={20} strokeWidth={2} /></i>{g?.siteName || ''}</>}
+      {raw ? <img src={img} alt={g?.siteName || 'PosCloud'} /> : <><i><Icon name="store" size={20} strokeWidth={2} /></i>{g?.siteName || ''}</>}
     </Link>
   )
 }
@@ -132,13 +158,15 @@ const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
 const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
 const ITEMS = [['🥭', 'Mango', 150], ['🍚', 'Rice', 280], ['🥛', 'Milk', 180], ['🍞', 'Bread', 120], ['🥚', 'Eggs', 45], ['🧴', 'Soap', 95]]
+const Keys = () => <div className="dx-deck"><i className="dx-keys" /><i className="dx-pad" /></div>
 function DeviceMock() {
   return (
-    <div className="dxs" aria-label="PosCloud on desktop, laptop, tablet and phone">
+    <div className="dxs" aria-label="PosCloud on laptop and phone">
       <div className="dx-glow" />
       <div className="dx-stage">
-        <div className="dx dx-desk">
+        <div className="dx dx-a">
           <div className="dx-scr">
+            <i className="dx-cam" />
             <div className="dx-side"><i /><i className="on" /><i /><i /><i /></div>
             <div className="dx-main">
               <div className="dx-top"><b>Dashboard</b><span>Today</span></div>
@@ -151,19 +179,30 @@ function DeviceMock() {
             </div>
             <i className="dx-shine" />
           </div>
-          <div className="dx-chin"><i /></div>
-          <div className="dx-neck" /><div className="dx-foot" />
+          <Keys />
         </div>
-        <div className="dx dx-lap">
-          <div className="dx-lap-s">
+        <div className="dx dx-b">
+          <div className="dx-scr dx-scr-b">
             <i className="dx-cam" />
-            <div className="dx-lh"><b>Stock</b><span>Live</span></div>
-            {[['Rice', 82], ['Milk', 54], ['Bread', 28]].map(([n, v]) => <div className="dx-bar" key={n}><small>{n}</small><i><u style={{ width: `${v}%` }} /></i></div>)}
+            <div className="dx-main">
+              <div className="dx-top"><b>Stock</b><span>Live</span></div>
+              {[['Rice', 82], ['Milk', 54], ['Bread', 28], ['Eggs', 66]].map(([n, v]) => <div className="dx-bar" key={n}><small>{n}</small><i><u style={{ width: `${v}%` }} /></i></div>)}
+              <div className="dx-chart dx-chart-s">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 70}ms` }} />)}</div>
+            </div>
             <i className="dx-shine" />
           </div>
-          <div className="dx-lap-b"><i /></div>
+          <Keys />
         </div>
-        <div className="dx dx-phone">
+        <div className="dx dx-phone dx-pl">
+          <div className="dx-ph-in">
+            <i className="dx-isl" />
+            <div className="dx-ph-h"><b>Sale</b><span>● Online</span></div>
+            <div className="dx-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
+            <div className="dx-charge">Charge</div>
+            <i className="dx-shine" />
+          </div>
+        </div>
+        <div className="dx dx-phone dx-pr">
           <div className="dx-ph-in">
             <i className="dx-isl" />
             <div className="dx-ph-h"><b>Sales</b><span>● Online</span></div>
@@ -171,14 +210,6 @@ function DeviceMock() {
             <div className="dx-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
             <div className="dx-row"><span>#126</span><b>Rs 1,020</b></div>
             <div className="dx-row"><span>#125</span><b>Rs 640</b></div>
-            <i className="dx-shine" />
-          </div>
-        </div>
-        <div className="dx dx-tab">
-          <div className="dx-tab-in">
-            <i className="dx-cam" />
-            <div className="dx-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
-            <div className="dx-charge">Charge · Rs 1,020</div>
             <i className="dx-shine" />
           </div>
         </div>
