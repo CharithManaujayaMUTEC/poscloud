@@ -154,6 +154,11 @@ const SIZES = [
   { t: 'Growing businesses', s: 'More staff, more branches, one view', icon: 'trend' },
   { t: 'Large chains', s: 'Control stock and profit everywhere', icon: 'store' },
 ]
+const INDUSTRIES = [
+  ['🛍️', 'Retail shops'], ['🏭', 'Wholesale'], ['💊', 'Pharmacies'], ['✂️', 'Salons & spas'], ['🍽️', 'Food & cafes'],
+  ['🔧', 'Hardware'], ['👗', 'Fashion'], ['📱', 'Electronics'], ['🥖', 'Bakeries'], ['🚚', 'Distributors'],
+  ['🌾', 'Farms'], ['🐟', 'Fisheries'], ['📚', 'Stationery'], ['🧰', 'Services'], ['🏪', 'Traders'], ['➕', 'And more'],
+]
 const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
 const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
@@ -282,6 +287,10 @@ export default function Landing() {
 
         <section className="sizes" aria-label="For every business">
           <h2>Every business deserves a POS</h2>
+          <div className="any-card">
+            <div className="any-head"><b>Any business. Any industry.</b><span>If you sell a product or a service, PosCloud fits.</span></div>
+            <div className="any-grid">{INDUSTRIES.map(([e, t]) => <span className="any-chip" key={t}><i>{e}</i>{t}</span>)}</div>
+          </div>
           <div className="sz-grid">
             {SIZES.map((x) => <div className="sz" key={x.t}><i><Icon name={x.icon} size={26} /></i><b>{x.t}</b><span>{x.s}</span></div>)}
           </div>
