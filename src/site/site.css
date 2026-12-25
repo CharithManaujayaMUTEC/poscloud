@@ -178,7 +178,8 @@ button, input, textarea, select { font: inherit; }
 .sz { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 14px 30px -22px rgba(40, 20, 120, .4); }
 .sz i { width: 54px; height: 54px; border-radius: 16px; background: var(--brand-l); color: var(--brand); display: grid; place-items: center; margin-bottom: 4px; font-style: normal; }
 .sz b { font-size: 18px; } .sz span { color: var(--muted); font-size: 14px; }
-.pcard { position: relative; } .pcard .off { position: absolute; top: 14px; left: 14px; background: #e0344a; color: #fff; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+.pcard { position: relative; } 
+.pcard .off { align-self: flex-start; margin: 0 0 10px; background: #e0344a; color: #fff; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
 .pcard .was { text-decoration: line-through; opacity: .55; font-weight: 700; margin-top: 8px; }
 .sticky-cta { display: none; }
 @media (max-width: 768px) {
