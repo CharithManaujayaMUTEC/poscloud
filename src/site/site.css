@@ -190,3 +190,18 @@ button, input, textarea, select { font: inherit; }
 }
 
 .sizes .anywhere { text-align: center; margin: 22px auto 0; font-weight: 700; color: var(--brand); max-width: 560px; }
+
+.offer-pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #e4e1ff; font-weight: 600; font-size: 14px; margin-bottom: 18px; }
+.offer-pill b { background: linear-gradient(135deg, #ff4d6a, #e0344a); color: #fff; padding: 5px 12px; border-radius: 999px; font-weight: 800; letter-spacing: .02em; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px; }
+.hero-chips span { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #e4e1ff; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.hero-chips span::before { content: '✓ '; color: #9b7bff; font-weight: 800; }
+.hero-sizes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+.hero-sizes span { background: #fff; color: var(--ink); padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
+.hero-devices { margin-top: 22px; font-size: 22px; letter-spacing: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.hero-devices span { font-size: 14px; font-weight: 600; letter-spacing: 0; color: #c9c6e6; margin-left: 10px; }
+.mock { position: relative; }
+.off-burst { position: absolute; left: 6%; top: -6px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #ff6b82, #e0344a 60%, #b81d34); color: #fff; display: grid; place-content: center; text-align: center; transform: rotate(-12deg); box-shadow: 0 18px 40px -10px rgba(224,52,74,.8), 0 0 0 6px rgba(255,255,255,.12); animation: burst 2.4s ease-in-out infinite; }
+.off-burst b { font-size: 36px; line-height: 1; font-weight: 900; } .off-burst span { font-size: 16px; font-weight: 800; letter-spacing: .12em; }
+@keyframes burst { 50% { transform: rotate(-12deg) scale(1.07); } }
+@media (max-width: 900px) { .off-burst { width: 84px; height: 84px; left: 2%; } .off-burst b { font-size: 26px; } .off-burst span { font-size: 12px; } .hero-devices { font-size: 20px; } }

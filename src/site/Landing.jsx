@@ -188,18 +188,23 @@ export default function Landing() {
         <section className="hero dark">
           <div className="hero-in">
             <div>
-              <span className="badge">{s.hero.badge}</span>
+              {cfg.billing.promo
+                ? <span className="offer-pill"><b>🎄 {cfg.billing.promo.percent}% OFF</b> every plan · Sri Lanka</span>
+                : <span className="badge">{s.hero.badge}</span>}
               <h1><Highlight text={s.hero.title} phrase={s.hero.highlight} /></h1>
               <p>{s.hero.subtitle}</p>
-              {s.hero.points?.length > 0 && <ul className="hero-points">{s.hero.points.map((x) => <li key={x}>{x}</li>)}</ul>}
+              {s.hero.points?.length > 0 && <div className="hero-chips">{s.hero.points.map((x) => <span key={x}>{x}</span>)}</div>}
+              <div className="hero-sizes"><span>🏪 Small shops</span><span>📈 Growing</span><span>🏬 Large chains</span></div>
               <div className="row">
                 {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary lg">{s.hero.primaryCta}</Link>}
                 <a href="#pricing" className="sbtn ghost-light lg">{s.hero.secondaryCta}</a>
               </div>
+              <div className="hero-devices">🖥️ 💻 📱 <span>Run it from anywhere · desktop to mobile</span></div>
             </div>
             <div className="mock">
               {s.hero.image ? <img className="hero-img" src={s.hero.image} alt="" /> : <ShopIllustration />}
               <div className="mock-float" style={{ left: -12, bottom: 18 }}><small>Offline mode</small>Sales saved · syncing</div>
+              {cfg.billing.promo && <div className="off-burst"><b>{cfg.billing.promo.percent}%</b><span>OFF</span></div>}
               <div className="mock-float" style={{ right: -6, top: 4 }}><small>Setup</small>Online in minutes</div>
             </div>
           </div>
