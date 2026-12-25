@@ -130,6 +130,47 @@ const SIZES = [
 ]
 const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
+const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
+const ITEMS = [['🥭', 'Mango', 150], ['🍚', 'Rice', 280], ['🥛', 'Milk', 180], ['🍞', 'Bread', 120], ['🥚', 'Eggs', 45], ['🧴', 'Soap', 95]]
+function DeviceMock() {
+  return (
+    <div className="devs" aria-label="PosCloud on desktop, tablet and phone">
+      <div className="dv-desk">
+        <div className="dv-screen">
+          <div className="dv-side"><i /><i className="on" /><i /><i /><i /></div>
+          <div className="dv-main">
+            <div className="dv-top"><b>Dashboard</b><span>Today</span></div>
+            <div className="dv-kpis">
+              <div><small>Sales</small><b>Rs 84,250</b><em>▲ 12%</em></div>
+              <div><small>Orders</small><b>126</b><em>▲ 8%</em></div>
+              <div><small>Profit</small><b>Rs 21,400</b><em>▲ 15%</em></div>
+            </div>
+            <div className="dv-chart">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div>
+          </div>
+        </div>
+        <div className="dv-stand" />
+      </div>
+      <div className="dv-tab">
+        <div className="dv-tab-in">
+          <div className="dv-grid">{ITEMS.map(([e, n, pr]) => <div key={n}><span>{e}</span><b>{n}</b><small>Rs {pr}</small></div>)}</div>
+          <div className="dv-charge">Charge · Rs 1,020</div>
+        </div>
+      </div>
+      <div className="dv-phone">
+        <div className="dv-ph-in">
+          <i className="dv-notch" />
+          <div className="dv-ph-h"><b>Sales</b><span className="dv-on">● Online</span></div>
+          <div className="dv-ph-big">Rs 84,250</div>
+          <div className="dv-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
+          <div className="dv-row"><span>#126</span><b>Rs 1,020</b></div>
+          <div className="dv-row"><span>#125</span><b>Rs 640</b></div>
+          <div className="dv-row"><span>#124</span><b>Rs 2,150</b></div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function ShopIllustration() {
   const f = (c) => ({ fill: c })
   const stripes = [0, 1, 2, 3, 4, 5, 6, 7]
@@ -199,13 +240,10 @@ export default function Landing() {
                 {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary lg">{s.hero.primaryCta}</Link>}
                 <a href="#pricing" className="sbtn ghost-light lg">{s.hero.secondaryCta}</a>
               </div>
-              <div className="hero-devices">🖥️ 💻 📱 <span>Run it from anywhere · desktop to mobile</span></div>
             </div>
             <div className="mock">
-              {s.hero.image ? <img className="hero-img" src={s.hero.image} alt="" /> : <ShopIllustration />}
-              <div className="mock-float" style={{ left: -12, bottom: 18 }}><small>Offline mode</small>Sales saved · syncing</div>
+              {s.hero.image ? <img className="hero-img" src={s.hero.image} alt="" /> : <DeviceMock />}
               {cfg.billing.promo && <div className="off-burst"><b>{cfg.billing.promo.percent}%</b><span>OFF</span></div>}
-              <div className="mock-float" style={{ right: -6, top: 4 }}><small>Setup</small>Online in minutes</div>
             </div>
           </div>
         </section>
