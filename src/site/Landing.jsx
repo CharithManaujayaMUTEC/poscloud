@@ -158,7 +158,10 @@ const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
 const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
 const ITEMS = [['🥭', 'Mango', 150], ['🍚', 'Rice', 280], ['🥛', 'Milk', 180], ['🍞', 'Bread', 120], ['🥚', 'Eggs', 45], ['🧴', 'Soap', 95]]
-const Keys = () => <div className="dx-deck"><i className="dx-keys" /><i className="dx-pad" /></div>
+const KEYS = Array.from({ length: 70 })
+const Keys = () => (
+  <div className="dx-dkw"><div className="dx-dk"><div className="dx-keys">{KEYS.map((_, i) => <i key={i} />)}</div><i className="dx-pad" /></div></div>
+)
 function DeviceMock() {
   return (
     <div className="dxs" aria-label="PosCloud on laptop and phone">
@@ -196,9 +199,10 @@ function DeviceMock() {
         <div className="dx dx-phone dx-pl">
           <div className="dx-ph-in">
             <i className="dx-isl" />
-            <div className="dx-ph-h"><b>Sale</b><span>● Online</span></div>
-            <div className="dx-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
-            <div className="dx-charge">Charge</div>
+            <div className="dx-ph-h"><b>Receipt</b><span>● Paid</span></div>
+            <div className="dx-ph-big">Rs 1,020</div>
+            {ITEMS.slice(0, 4).map(([e, n, pr]) => <div className="dx-row" key={n}><span>{e} {n}</span><b>{pr}</b></div>)}
+            <div className="dx-charge">✓ Paid</div>
             <i className="dx-shine" />
           </div>
         </div>
@@ -210,6 +214,14 @@ function DeviceMock() {
             <div className="dx-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
             <div className="dx-row"><span>#126</span><b>Rs 1,020</b></div>
             <div className="dx-row"><span>#125</span><b>Rs 640</b></div>
+            <i className="dx-shine" />
+          </div>
+        </div>
+        <div className="dx dx-tabl">
+          <div className="dx-tab-in">
+            <i className="dx-cam" />
+            <div className="dx-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
+            <div className="dx-charge">Charge · Rs 1,020</div>
             <i className="dx-shine" />
           </div>
         </div>
