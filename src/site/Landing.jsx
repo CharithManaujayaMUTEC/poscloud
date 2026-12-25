@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../pos/components/Icon.jsx'
 import { useSite } from './SiteContext.jsx'
@@ -134,7 +134,8 @@ const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
 const ITEMS = [['🥭', 'Mango', 150], ['🍚', 'Rice', 280], ['🥛', 'Milk', 180], ['🍞', 'Bread', 120], ['🥚', 'Eggs', 45], ['🧴', 'Soap', 95]]
 function DeviceMock() {
   return (
-    <div className="devs" aria-label="PosCloud on desktop, tablet and phone">
+    <div className="devs" aria-label="PosCloud on desktop, laptop, tablet and phone">
+      <div className="dv-glow" />
       <div className="dv-desk">
         <div className="dv-screen">
           <div className="dv-side"><i /><i className="on" /><i /><i /><i /></div>
@@ -145,14 +146,21 @@ function DeviceMock() {
               <div><small>Orders</small><b>126</b><em>▲ 8%</em></div>
               <div><small>Profit</small><b>Rs 21,400</b><em>▲ 15%</em></div>
             </div>
-            <div className="dv-chart">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div>
+            <div className="dv-chart">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 90}ms` }} />)}</div>
           </div>
         </div>
         <div className="dv-stand" />
       </div>
+      <div className="dv-lap">
+        <div className="dv-lap-s">
+          <div className="dv-lh"><b>Stock</b><span>Live</span></div>
+          {[['Rice', 82], ['Milk', 54], ['Bread', 28]].map(([n, v]) => <div className="dv-bar" key={n}><small>{n}</small><i><u style={{ width: `${v}%` }} /></i></div>)}
+        </div>
+        <div className="dv-lap-b" />
+      </div>
       <div className="dv-tab">
         <div className="dv-tab-in">
-          <div className="dv-grid">{ITEMS.map(([e, n, pr]) => <div key={n}><span>{e}</span><b>{n}</b><small>Rs {pr}</small></div>)}</div>
+          <div className="dv-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
           <div className="dv-charge">Charge · Rs 1,020</div>
         </div>
       </div>
@@ -164,9 +172,11 @@ function DeviceMock() {
           <div className="dv-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
           <div className="dv-row"><span>#126</span><b>Rs 1,020</b></div>
           <div className="dv-row"><span>#125</span><b>Rs 640</b></div>
-          <div className="dv-row"><span>#124</span><b>Rs 2,150</b></div>
         </div>
       </div>
+      <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
+      <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
+      <div className="gchip c3"><i>🔔</i><div><small>Low stock</small><b>Bread</b></div></div>
     </div>
   )
 }
@@ -218,15 +228,26 @@ function ShopIllustration() {
 
 export default function Landing() {
   const { cfg, error } = useSite()
+  useEffect(() => {
+    if (!cfg) return
+    const els = [...document.querySelectorAll('.sec, .stats, .photos, .sizes, .cta, .company')]
+    els.forEach((e) => e.classList.add('rv'))
+    if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return }
+    const io = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { threshold: 0.08 })
+    els.forEach((e) => io.observe(e))
+    const t = setTimeout(() => els.forEach((e) => e.classList.add('in')), 4000)
+    return () => { io.disconnect(); clearTimeout(t) }
+  }, [cfg])
   if (error) return <div className="wrap" style={{ padding: 60 }}><div className="alert bad">{error}</div></div>
   if (!cfg) return <div className="wrap" style={{ padding: 60, color: '#888' }}>Loading…</div>
   const s = cfg.site
   return (
     <>
+      <div className="bgfx" aria-hidden="true"><span /><span /><span /><span /></div>
       <PromoBar />
       <Header />
       <div className="wrap">
-        <section className="hero dark">
+        <section className="hero">
           <div className="hero-in">
             <div>
               {cfg.billing.promo
@@ -262,7 +283,6 @@ export default function Landing() {
           <div className="sz-grid">
             {SIZES.map((x) => <div className="sz" key={x.t}><i><Icon name={x.icon} size={26} /></i><b>{x.t}</b><span>{x.s}</span></div>)}
           </div>
-          <p className="anywhere">Run it from anywhere, on anything: desktop, laptop, tablet or your mobile phone.</p>
         </section>
 
         {s.trust.names.length > 0 && <div className="trust"><span>{s.trust.label}</span>{s.trust.names.map((n) => <span key={n}>{n}</span>)}</div>}
