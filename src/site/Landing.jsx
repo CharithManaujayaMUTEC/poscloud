@@ -20,7 +20,7 @@ export function PromoBar() {
   const p = cfg?.billing.promo
   if (!p || !cfg.general.signupOpen) return null
   return (
-    <div className="promobar"><span>🎄 <b>{p.label}</b> · {p.percent}% off every plan{endsText(p) ? ` · until ${endsText(p)}` : ''}</span><Link to="/signup">Claim offer →</Link></div>
+    <div className="promobar"><span>🎄 <b>{p.label}</b> · {p.percent}% off every plan{endsText(p) ? ` · until ${endsText(p)}` : ''}</span><Link to="/signup">Claim offer</Link></div>
   )
 }
 
@@ -134,49 +134,57 @@ const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
 const ITEMS = [['🥭', 'Mango', 150], ['🍚', 'Rice', 280], ['🥛', 'Milk', 180], ['🍞', 'Bread', 120], ['🥚', 'Eggs', 45], ['🧴', 'Soap', 95]]
 function DeviceMock() {
   return (
-    <div className="devs" aria-label="PosCloud on desktop, laptop, tablet and phone">
-      <div className="dv-glow" />
-      <div className="dv-desk">
-        <div className="dv-screen">
-          <div className="dv-side"><i /><i className="on" /><i /><i /><i /></div>
-          <div className="dv-main">
-            <div className="dv-top"><b>Dashboard</b><span>Today</span></div>
-            <div className="dv-kpis">
-              <div><small>Sales</small><b>Rs 84,250</b><em>▲ 12%</em></div>
-              <div><small>Orders</small><b>126</b><em>▲ 8%</em></div>
-              <div><small>Profit</small><b>Rs 21,400</b><em>▲ 15%</em></div>
+    <div className="dxs" aria-label="PosCloud on desktop, laptop, tablet and phone">
+      <div className="dx-glow" />
+      <div className="dx-stage">
+        <div className="dx dx-desk">
+          <div className="dx-scr">
+            <div className="dx-side"><i /><i className="on" /><i /><i /><i /></div>
+            <div className="dx-main">
+              <div className="dx-top"><b>Dashboard</b><span>Today</span></div>
+              <div className="dx-kpis">
+                <div><small>Sales</small><b>Rs 84,250</b><em>▲ 12%</em></div>
+                <div><small>Orders</small><b>126</b><em>▲ 8%</em></div>
+                <div><small>Profit</small><b>Rs 21,400</b><em>▲ 15%</em></div>
+              </div>
+              <div className="dx-chart">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 90}ms` }} />)}</div>
             </div>
-            <div className="dv-chart">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 90}ms` }} />)}</div>
+            <i className="dx-shine" />
+          </div>
+          <div className="dx-chin"><i /></div>
+          <div className="dx-neck" /><div className="dx-foot" />
+        </div>
+        <div className="dx dx-lap">
+          <div className="dx-lap-s">
+            <i className="dx-cam" />
+            <div className="dx-lh"><b>Stock</b><span>Live</span></div>
+            {[['Rice', 82], ['Milk', 54], ['Bread', 28]].map(([n, v]) => <div className="dx-bar" key={n}><small>{n}</small><i><u style={{ width: `${v}%` }} /></i></div>)}
+            <i className="dx-shine" />
+          </div>
+          <div className="dx-lap-b"><i /></div>
+        </div>
+        <div className="dx dx-phone">
+          <div className="dx-ph-in">
+            <i className="dx-isl" />
+            <div className="dx-ph-h"><b>Sales</b><span>● Online</span></div>
+            <div className="dx-ph-big">Rs 84,250</div>
+            <div className="dx-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
+            <div className="dx-row"><span>#126</span><b>Rs 1,020</b></div>
+            <div className="dx-row"><span>#125</span><b>Rs 640</b></div>
+            <i className="dx-shine" />
           </div>
         </div>
-        <div className="dv-stand" />
-      </div>
-      <div className="dv-lap">
-        <div className="dv-lap-s">
-          <div className="dv-lh"><b>Stock</b><span>Live</span></div>
-          {[['Rice', 82], ['Milk', 54], ['Bread', 28]].map(([n, v]) => <div className="dv-bar" key={n}><small>{n}</small><i><u style={{ width: `${v}%` }} /></i></div>)}
+        <div className="dx dx-tab">
+          <div className="dx-tab-in">
+            <i className="dx-cam" />
+            <div className="dx-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
+            <div className="dx-charge">Charge · Rs 1,020</div>
+            <i className="dx-shine" />
+          </div>
         </div>
-        <div className="dv-lap-b" />
+        <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
+        <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
       </div>
-      <div className="dv-tab">
-        <div className="dv-tab-in">
-          <div className="dv-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
-          <div className="dv-charge">Charge · Rs 1,020</div>
-        </div>
-      </div>
-      <div className="dv-phone">
-        <div className="dv-ph-in">
-          <i className="dv-notch" />
-          <div className="dv-ph-h"><b>Sales</b><span className="dv-on">● Online</span></div>
-          <div className="dv-ph-big">Rs 84,250</div>
-          <div className="dv-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
-          <div className="dv-row"><span>#126</span><b>Rs 1,020</b></div>
-          <div className="dv-row"><span>#125</span><b>Rs 640</b></div>
-        </div>
-      </div>
-      <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
-      <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
-      <div className="gchip c3"><i>🔔</i><div><small>Low stock</small><b>Bread</b></div></div>
     </div>
   )
 }
@@ -250,13 +258,10 @@ export default function Landing() {
         <section className="hero">
           <div className="hero-in">
             <div>
-              {cfg.billing.promo
-                ? <span className="offer-pill"><b>🎄 {cfg.billing.promo.percent}% OFF</b> every plan · Sri Lanka</span>
-                : <span className="badge">{s.hero.badge}</span>}
+              {!cfg.billing.promo && <span className="badge">{s.hero.badge}</span>}
               <h1><Highlight text={s.hero.title} phrase={s.hero.highlight} /></h1>
               <p>{s.hero.subtitle}</p>
               {s.hero.points?.length > 0 && <div className="hero-chips">{s.hero.points.map((x) => <span key={x}>{x}</span>)}</div>}
-              <div className="hero-sizes"><span>🏪 Small shops</span><span>📈 Growing</span><span>🏬 Large chains</span></div>
               <div className="row">
                 {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary lg">{s.hero.primaryCta}</Link>}
                 <a href="#pricing" className="sbtn ghost-light lg">{s.hero.secondaryCta}</a>
