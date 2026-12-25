@@ -158,76 +158,26 @@ const hideBroken = (e) => { e.currentTarget.closest('.ph-card')?.remove() }
 
 const BARS = [38, 52, 44, 66, 58, 80, 72, 94]
 const ITEMS = [['🥭', 'Mango', 150], ['🍚', 'Rice', 280], ['🥛', 'Milk', 180], ['🍞', 'Bread', 120], ['🥚', 'Eggs', 45], ['🧴', 'Soap', 95]]
-const KEYS = Array.from({ length: 70 })
-const Keys = () => (
-  <div className="dx-dkw"><div className="dx-dk"><div className="dx-keys">{KEYS.map((_, i) => <i key={i} />)}</div><i className="dx-pad" /></div></div>
+const Laptop = ({ cls, src, alt }) => (
+  <div className={`dz-lap ${cls}`}>
+    <div className="dz-lid"><i className="dz-cam" /><img src={src} alt={alt} loading="eager" /></div>
+    <div className="dz-base" />
+  </div>
+)
+const Phone = ({ cls, src, alt }) => (
+  <div className={`dz-ph ${cls}`}><div className="dz-ph-in"><i className="dz-isl" /><img src={src} alt={alt} /></div></div>
 )
 function DeviceMock() {
   return (
-    <div className="dxs" aria-label="PosCloud on laptop and phone">
-      <div className="dx-glow" />
-      <div className="dx-stage">
-        <div className="dx dx-a">
-          <div className="dx-scr">
-            <i className="dx-cam" />
-            <div className="dx-side"><i /><i className="on" /><i /><i /><i /></div>
-            <div className="dx-main">
-              <div className="dx-top"><b>Dashboard</b><span>Today</span></div>
-              <div className="dx-kpis">
-                <div><small>Sales</small><b>Rs 84,250</b><em>▲ 12%</em></div>
-                <div><small>Orders</small><b>126</b><em>▲ 8%</em></div>
-                <div><small>Profit</small><b>Rs 21,400</b><em>▲ 15%</em></div>
-              </div>
-              <div className="dx-chart">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 90}ms` }} />)}</div>
-            </div>
-            <i className="dx-shine" />
-          </div>
-          <Keys />
-        </div>
-        <div className="dx dx-b">
-          <div className="dx-scr dx-scr-b">
-            <i className="dx-cam" />
-            <div className="dx-main">
-              <div className="dx-top"><b>Stock</b><span>Live</span></div>
-              {[['Rice', 82], ['Milk', 54], ['Bread', 28], ['Eggs', 66]].map(([n, v]) => <div className="dx-bar" key={n}><small>{n}</small><i><u style={{ width: `${v}%` }} /></i></div>)}
-              <div className="dx-chart dx-chart-s">{BARS.map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 70}ms` }} />)}</div>
-            </div>
-            <i className="dx-shine" />
-          </div>
-          <Keys />
-        </div>
-        <div className="dx dx-phone dx-pl">
-          <div className="dx-ph-in">
-            <i className="dx-isl" />
-            <div className="dx-ph-h"><b>Receipt</b><span>● Paid</span></div>
-            <div className="dx-ph-big">Rs 1,020</div>
-            {ITEMS.slice(0, 4).map(([e, n, pr]) => <div className="dx-row" key={n}><span>{e} {n}</span><b>{pr}</b></div>)}
-            <div className="dx-charge">✓ Paid</div>
-            <i className="dx-shine" />
-          </div>
-        </div>
-        <div className="dx dx-phone dx-pr">
-          <div className="dx-ph-in">
-            <i className="dx-isl" />
-            <div className="dx-ph-h"><b>Sales</b><span>● Online</span></div>
-            <div className="dx-ph-big">Rs 84,250</div>
-            <div className="dx-spark">{BARS.map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}</div>
-            <div className="dx-row"><span>#126</span><b>Rs 1,020</b></div>
-            <div className="dx-row"><span>#125</span><b>Rs 640</b></div>
-            <i className="dx-shine" />
-          </div>
-        </div>
-        <div className="dx dx-tabl">
-          <div className="dx-tab-in">
-            <i className="dx-cam" />
-            <div className="dx-grid">{ITEMS.map(([e, n]) => <div key={n}><span>{e}</span><b>{n}</b></div>)}</div>
-            <div className="dx-charge">Charge · Rs 1,020</div>
-            <i className="dx-shine" />
-          </div>
-        </div>
-        <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
-        <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
-      </div>
+    <div className="dz" aria-label="PosCloud dashboard on laptop, tablet and phone">
+      <div className="dz-glow" />
+      <Laptop cls="dz-a" src="/shots/dash.jpg" alt="Dashboard" />
+      <Laptop cls="dz-b" src="/shots/stock.jpg" alt="Inventory" />
+      <Phone cls="dz-pl" src="/shots/ph-pos.jpg" alt="POS on phone" />
+      <Phone cls="dz-pr" src="/shots/ph-dash.jpg" alt="Dashboard on phone" />
+      <div className="dz-tab"><div className="dz-tab-in"><i className="dz-cam" /><img src="/shots/tab.jpg" alt="POS on tablet" /></div></div>
+      <div className="gchip c1"><i>▲</i><div><small>Sales</small><b>+12%</b></div></div>
+      <div className="gchip c2"><i>✓</i><div><small>Offline</small><b>Synced</b></div></div>
     </div>
   )
 }
