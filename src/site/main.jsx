@@ -8,6 +8,7 @@ import { SiteProvider, useSite } from './SiteContext.jsx'
 import Landing, { Header, Footer, Logo } from './Landing.jsx'
 import Signup, { Welcome } from './Signup.jsx'
 import Checkout from './Checkout.jsx'
+import Offer from './Offer.jsx'
 import { publicApi } from '../shared/http.js'
 
 const Admin = lazy(() => import('../admin/AdminApp.jsx'))
@@ -68,6 +69,7 @@ createRoot(document.getElementById('root')).render(
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/pricing" element={<Landing />} />
+          <Route path="/start" element={<Offer />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/checkout/:token" element={<Checkout />} />

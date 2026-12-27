@@ -180,10 +180,12 @@ route('POST', 'site/collect', { public: true }, async ({ body, req }) => {
 
 route('POST', 'site/contact', { public: true }, async ({ body, req }) => {
   const name = need(body.name, 'Name is required').slice(0, 150)
-  const email = need(body.email, 'Email is required')
-  if (!isEmail(email)) throw new HttpError(400, 'Enter a valid email address')
-  const message = need(body.message, 'Message is required').slice(0, 2000)
   const phone = nullable(body.phone)?.slice(0, 40) || ''
+  // a landing-page lead may leave only a phone number; the contact form still needs an email
+  const email = phone && !body.email ? '' : need(body.email, 'Email is required')
+  if (email && !isEmail(email)) throw new HttpError(400, 'Enter a valid email address')
+  if (!email && phone.replace(/\D/g, '').length < 9) throw new HttpError(400, 'Enter a valid phone number')
+  const message = need(body.message, 'Message is required').slice(0, 2000)
   await rawQuery('INSERT INTO contact_messages (id, name, email, phone, message) VALUES ($1,$2,$3,$4,$5)', [uid(), name, email, phone || null, message])
   await notify('contact', { name, email, phone, message }, { req, link: '/admin/messages' })
   return { ok: true }
