@@ -11,10 +11,24 @@ function shade(hex, amt) {
   return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => c(v).toString(16).padStart(2, '0')).join('')
 }
 
+// The website is English only: drop any text in Sinhala/Tamil script that was saved in admin, and use New Year wording for the sale.
+const NON_LATIN = /[\u0B80-\u0BFF\u0D80-\u0DFF]/
+const clean = (v) => {
+  if (Array.isArray(v)) return v.filter((x) => !(typeof x === 'string' && NON_LATIN.test(x))).map(clean)
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]))
+  if (typeof v === 'string' && NON_LATIN.test(v)) return v.replace(/[\s·|/,-]*[\u0B80-\u0BFF\u0D80-\u0DFF][\u0B80-\u0BFF\u0D80-\u0DFF\s]*/g, '').trim()
+  return v
+}
+const prep = (c) => {
+  const x = clean(c)
+  if (x.billing?.promo?.label) x.billing.promo.label = x.billing.promo.label.replace(/christmas/i, 'New Year')
+  return x
+}
+
 export function SiteProvider({ children }) {
   const [cfg, setCfg] = useState(null)
   const [error, setError] = useState('')
-  useEffect(() => { publicApi.get('site/config').then(setCfg).catch((e) => setError(e.message)) }, [])
+  useEffect(() => { publicApi.get('site/config').then((c) => setCfg(prep(c))).catch((e) => setError(e.message)) }, [])
   useEffect(() => {
     if (!cfg) return
     const g = cfg.general

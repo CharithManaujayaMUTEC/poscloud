@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../pos/components/Icon.jsx'
 import { useSite } from './SiteContext.jsx'
 import { money } from '../shared/http.js'
+import { track } from './track.js'
 import { salePrice, endsText, waLink } from './promo.js'
+import { WaButton, Proof, Pain, Gains, Lead } from './Convert.jsx'
 
 function useCleanLogo(src, on) {
   const [out, setOut] = useState(src)
@@ -46,7 +48,7 @@ export function PromoBar() {
   const p = cfg?.billing.promo
   if (!p || !cfg.general.signupOpen) return null
   return (
-    <div className="promobar"><span>🎄 <b>{p.label}</b> · {p.percent}% off every plan{endsText(p) ? ` · until ${endsText(p)}` : ''}</span><Link to="/signup">Claim offer</Link></div>
+    <div className="promobar"><span>🎉 <b>{p.label}</b> · {p.percent}% off every plan{endsText(p) ? ` · until ${endsText(p)}` : ''}</span><Link to="/signup">Claim offer</Link></div>
   )
 }
 
@@ -266,7 +268,7 @@ export default function Landing() {
               {s.hero.points?.length > 0 && <div className="hero-chips">{s.hero.points.map((x) => <span key={x}>{x}</span>)}</div>}
               <div className="row">
                 {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary lg">{s.hero.primaryCta}</Link>}
-                <a href="#pricing" className="sbtn ghost-light lg">{s.hero.secondaryCta}</a>
+                <WaButton cls="lg" text="Chat on WhatsApp" src="hero" />
               </div>
             </div>
             <div className="mock">
@@ -275,6 +277,9 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        <Proof />
+        <Pain />
 
         <section className="photos" aria-label="Built for every kind of shop">
           {PHOTOS.map((p) => (
@@ -353,6 +358,8 @@ export default function Landing() {
           </section>
         )}
 
+        <Gains />
+
         {s.testimonials?.length > 0 && (
           <section className="sec">
             <h2 className="sec-title">Loved by shop owners</h2>
@@ -366,6 +373,8 @@ export default function Landing() {
             <div className="faq">{s.faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
           </section>
         )}
+
+        <Lead />
 
         {s.company?.enabled && s.company.name && (
           <section className="sec" id="company">
@@ -386,7 +395,8 @@ export default function Landing() {
 
         <section className="cta dark">
           <h2>{s.cta.title}</h2>{s.cta.text && <p>{s.cta.text}</p>}
-          <Link to="/signup" className="sbtn primary lg">{s.cta.button}</Link>
+          <div className="row2"><Link to="/signup" className="sbtn primary lg">{s.cta.button}</Link><WaButton cls="lg" text="Chat on WhatsApp" src="cta" /></div>
+          <p className="call">Or call {cfg.general.supportPhone || '07 07 000 609'}</p>
         </section>
       </div>
       <Footer />
@@ -400,11 +410,11 @@ function StickyCta() {
   const { cfg } = useSite()
   if (!cfg?.general.signupOpen) return null
   const p = cfg.billing.promo
-  const wa = waLink(cfg.general.whatsapp, 'Hi, I would like to know more about PosCloud')
+  const wa = waLink(cfg.general.whatsapp || '0707000609', 'Hi, I would like a free demo of PosCloud for my business')
   return (
     <div className="sticky-cta">
       <Link to="/signup" className="sbtn primary lg">{p ? `Start now · ${p.percent}% off` : 'Get started'}</Link>
-      {wa && <a href={wa} className="wa" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">WhatsApp</a>}
+      {wa && <a href={wa} className="wa" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" onClick={() => track('Contact', { content_name: 'whatsapp_sticky' })}>WhatsApp</a>}
     </div>
   )
 }
