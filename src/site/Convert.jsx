@@ -120,7 +120,7 @@ export function DemoVideos() {
         </div>
         <div className="demo-media">
           <div className={`demo-frame ${kind}`}>
-            <video key={kind} controls playsInline preload="none" poster={`/demo/poster-${kind}.jpg`} onPlay={() => track('ViewContent', { content_name: `demo_video_${kind}` })}>
+            <video key={kind} controls controlsList="nodownload noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} playsInline preload="none" poster={`/demo/poster-${kind}.jpg`} onPlay={() => track('ViewContent', { content_name: `demo_video_${kind}` })}>
               <source src={`/demo/poscloud-demo-${kind}.mp4`} type="video/mp4" />
             </video>
           </div>
