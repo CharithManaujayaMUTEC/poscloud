@@ -5,7 +5,7 @@ import { useSite } from './SiteContext.jsx'
 import { money } from '../shared/http.js'
 import { track, trackEngagement } from './track.js'
 import { salePrice, endsText, waLink } from './promo.js'
-import { WaButton, Proof, Pain, Gains, Lead } from './Convert.jsx'
+import { WaButton, Proof, Pain, Gains, Lead, DemoVideos } from './Convert.jsx'
 
 function useCleanLogo(src, on) {
   const [out, setOut] = useState(src)
@@ -270,6 +270,7 @@ export default function Landing() {
               <div className="row">
                 {cfg.general.signupOpen && <Link to="/signup" className="sbtn primary lg">{s.hero.primaryCta}</Link>}
                 <WaButton cls="lg" text="Chat on WhatsApp" src="hero" />
+                <a href="#demo-video" className="sbtn ghost-light lg">▶ Watch demo</a>
               </div>
             </div>
             <div className="mock">
@@ -280,6 +281,7 @@ export default function Landing() {
         </section>
 
         <Proof />
+        <DemoVideos />
         <Pain />
 
         <section className="photos" aria-label="Built for every kind of shop">

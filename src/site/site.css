@@ -572,3 +572,13 @@ body { background: var(--page); }
   .hero .row .wa-btn, .hero .row .sbtn { width: 100%; }
   .cta .row2 .sbtn, .cta .row2 .wa-btn { width: 100%; }
 }
+
+.demo { text-align: center; }
+.demo-tabs { margin: 18px auto 24px; }
+.demo-frame { margin: 0 auto 26px; border-radius: 22px; background: #0f0e24; padding: 10px; box-shadow: 0 40px 80px -30px rgba(20,18,43,.55); }
+.demo-frame video { display: block; width: 100%; height: auto; border-radius: 14px; background: #000; }
+.demo-frame.desktop { max-width: 960px; }
+.demo-frame.mobile { max-width: 300px; border-radius: 38px; padding: 12px; }
+.demo-frame.mobile video { border-radius: 28px; width: 100%; aspect-ratio: 720 / 1558; object-fit: cover; }
+.demo-frame.desktop video { aspect-ratio: 16 / 9; }
+@media (max-width: 768px) { .demo-frame.desktop { padding: 6px; border-radius: 16px; } .demo-frame.mobile { max-width: 280px; } }

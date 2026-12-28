@@ -94,3 +94,26 @@ export function Lead() {
     </section>
   )
 }
+
+// Product demo videos (recorded walkthrough: sign up, sell, see profit). Loaded only when played.
+export function DemoVideos() {
+  const { cfg } = useSite()
+  const [kind, setKind] = useState('mobile')
+  const trial = Math.max(0, ...cfg.plans.map((p) => p.trial_days || 0))
+  return (
+    <section className="sec demo" id="demo-video">
+      <h2 className="sec-title">See PosCloud in action</h2>
+      <p className="sec-sub">One minute: sign up, sell and see your profit. Choose phone or computer.</p>
+      <div className="toggle demo-tabs">
+        <button className={kind === 'mobile' ? 'on' : ''} onClick={() => setKind('mobile')}>📱 On a phone</button>
+        <button className={kind === 'desktop' ? 'on' : ''} onClick={() => setKind('desktop')}>💻 On a computer</button>
+      </div>
+      <div className={`demo-frame ${kind}`}>
+        <video key={kind} controls playsInline preload="none" poster={`/demo/poster-${kind}.jpg`} onPlay={() => track('ViewContent', { content_name: `demo_video_${kind}` })}>
+          <source src={`/demo/poscloud-demo-${kind}.mp4`} type="video/mp4" />
+        </video>
+      </div>
+      {cfg.general.signupOpen && <div className="gains-cta"><Link to="/signup" className="sbtn primary lg">{trial ? `Start ${trial}-day free trial` : 'Get started'}</Link></div>}
+    </section>
+  )
+}

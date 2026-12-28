@@ -112,7 +112,7 @@ export default function Signup() {
               </div>}
               <div className="sum">
                 <div><span>{plan?.name} ({f.cycle})</span><span>{free ? 'Free' : money(sym, list)}</span></div>
-                {!free && sale && list > 0 && <div style={{ color: '#0a7d4f', fontWeight: 700 }}><span>🎄 {sale.label} (-{sale.percent}%)</span><span>-{money(sym, list - price)}</span></div>}
+                {!free && sale && list > 0 && <div style={{ color: '#0a7d4f', fontWeight: 700 }}><span>🎉 {sale.label} (-{sale.percent}%)</span><span>-{money(sym, list - price)}</span></div>}
                 {tax > 0 && <div><span>{cfg.billing.taxLabel} ({cfg.billing.taxPercent}%)</span><span>{money(sym, tax)}</span></div>}
                 <div className="t"><span>{trial && cfg ? 'Due after trial' : 'Total'}</span><span>{free ? money(sym, 0) : money(sym, price + tax)}</span></div>
               </div>
