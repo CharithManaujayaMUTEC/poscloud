@@ -3,6 +3,7 @@ import { useAdmin } from './AdminApp.jsx'
 import { useSite } from '../site/SiteContext.jsx'
 import { Head, Alert } from './ui.jsx'
 import { money } from '../shared/http.js'
+import { ENGAGE_ORDER } from '../site/track.js'
 
 const num = (v) => Number(v || 0).toLocaleString()
 const pct = (v) => `${(Number(v) || 0).toFixed(1)}%`
@@ -92,6 +93,12 @@ export default function Traffic() {
           <div className="a-card"><h2>Ad campaigns</h2>
             <Bars rows={d.campaigns} empty="No campaign names yet. Add ?utm_campaign=your-name to the ad's website URL." extra={(r) => ` ${r.signups} sign-up${r.signups === 1 ? '' : 's'} · ${r.purchases} paid`} /></div>
           <div className="a-card"><h2>Most clicked buttons & links</h2><Bars rows={d.clicks} name={(r) => r.label} value={(r) => r.n} empty="No clicks yet." /></div>
+        </div>
+        <div className="a-card" style={{ marginBottom: 14 }}><h2>How far visitors read the home page</h2>
+          {d.depth.sessions === 0 || d.depth.rows.length === 0 ? <p className="muted">Collecting data. This fills in as visitors open the home page.</p> : <>
+            <Bars rows={ENGAGE_ORDER.map((l) => ({ name: l, visitors: d.depth.rows.find((r) => r.label === l)?.n || 0 }))}
+              extra={(r) => ` ${pct((r.visitors / d.depth.sessions) * 100)}`} />
+            <p className="muted sm">Out of {num(d.depth.sessions)} visits to the home page, how many stayed that long or scrolled to each part. The biggest drop shows where people lose interest. Counting started when this feature went live.</p></>}
         </div>
         <div className="a-grid2">
           <div className="a-card"><h2>Top pages</h2><Bars rows={d.pages} name={(r) => r.path || '/'} value={(r) => r.views} extra={(r) => ` ${num(r.visitors)} visitors`} /></div>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../pos/components/Icon.jsx'
 import { useSite } from './SiteContext.jsx'
 import { money } from '../shared/http.js'
-import { track } from './track.js'
+import { track, trackEngagement } from './track.js'
 import { salePrice, endsText, waLink } from './promo.js'
 import { WaButton, Proof, Pain, Gains, Lead } from './Convert.jsx'
 
@@ -250,6 +250,7 @@ export default function Landing() {
     const t = setTimeout(() => els.forEach((e) => e.classList.add('in')), 4000)
     return () => { io.disconnect(); clearTimeout(t) }
   }, [cfg])
+  useEffect(() => { if (!cfg) return; const t = setTimeout(() => { stop = trackEngagement() }, 600); let stop = () => {}; return () => { clearTimeout(t); stop() } }, [cfg])
   if (error) return <div className="wrap" style={{ padding: 60 }}><div className="alert bad">{error}</div></div>
   if (!cfg) return <div className="wrap" style={{ padding: 60, color: '#888' }}>Loading…</div>
   const s = cfg.site

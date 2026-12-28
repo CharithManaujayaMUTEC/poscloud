@@ -160,7 +160,7 @@ route('POST', 'site/payhere/notify', { public: true }, async ({ body, req }) => 
 
 // ---------- first-party analytics (called by the public site; failures are silent) ----------
 const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|facebot|preview|headless|lighthouse|pingdom|monitor|curl|wget|python-requests/i
-const EVENT_TYPES = new Set(['pageview', 'click', 'signup', 'checkout', 'payment_info', 'purchase'])
+const EVENT_TYPES = new Set(['pageview', 'click', 'scroll', 'time', 'signup', 'checkout', 'payment_info', 'purchase'])
 const clip = (v, n) => { const s = String(v ?? '').trim().slice(0, n); return s || null }
 route('POST', 'site/collect', { public: true }, async ({ body, req }) => {
   const ua = String(req.headers['user-agent'] || '')

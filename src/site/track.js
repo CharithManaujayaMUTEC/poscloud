@@ -41,6 +41,29 @@ export function initClicks() {
   }, true)
 }
 
+// Engagement on the home page: which sections people actually reach and how long they stay (shown in admin > Traffic).
+const SECTIONS = [['.proof', 'Trust cards'], ['.pain', 'Still writing in a book?'], ['.photos', 'Photos'], ['.sizes', 'Any business'], ['#nodev', 'Live in minutes'], ['#pricing', 'Pricing'], ['#features', 'Features'], ['.gains', 'Benefits'], ['#faq', 'FAQ'], ['.lead', 'Free demo form'], ['.cta', 'Final call to action']]
+export const ENGAGE_ORDER = ['Stayed 5s', 'Stayed 15s', 'Stayed 30s', ...SECTIONS.map((s) => s[1])]
+export function trackEngagement() {
+  if (location.pathname !== '/') return () => {}
+  const sent = new Set(); const stops = []
+  const once = (type, label) => { if (sent.has(label)) return; sent.add(label); hit(type, { label }) }
+  const t0 = Date.now(); let seen = 0
+  const timer = setInterval(() => {
+    if (!document.hidden) seen += 1
+    for (const s of [5, 15, 30]) if (seen >= s) once('time', `Stayed ${s}s`)
+    if (seen >= 30) clearInterval(timer)
+  }, 1000)
+  stops.push(() => clearInterval(timer))
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { once('scroll', e.target.dataset.sec); io.unobserve(e.target) } }), { threshold: 0.25 })
+    for (const [sel, name] of SECTIONS) { const el = document.querySelector(sel); if (el) { el.dataset.sec = name; io.observe(el) } }
+    stops.push(() => io.disconnect())
+  }
+  void t0
+  return () => stops.forEach((f) => f())
+}
+
 export function initPixel(id) {
   if (ready || !/^\d{5,20}$/.test(String(id || '')) || location.pathname.startsWith('/admin')) return
   if (!window.fbq) {

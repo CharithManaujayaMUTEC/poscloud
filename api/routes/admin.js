@@ -408,7 +408,7 @@ const channelOf = (r) => {
 const tally = (map, key, add) => { const o = map.get(key) || { name: key, visitors: 0, signups: 0, purchases: 0 }; o.visitors += 1; o.signups += add.su ? 1 : 0; o.purchases += add.pu ? 1 : 0; map.set(key, o) }
 route('GET', 'admin/analytics', A, async ({ query: q }) => {
   const days = Math.min(365, Math.max(1, parseInt(q.days, 10) || 30))
-  const [vis, daily, pages, clicks, bySid] = await Promise.all([
+  const [vis, daily, pages, clicks, bySid, depthRows, homeSessions] = await Promise.all([
     rawQuery(`SELECT vid, MAX(utm_source) AS us, MAX(utm_medium) AS um, MAX(utm_campaign) AS uc, MAX(ref_host) AS ref, MAX(fbclid) AS fb, MAX(device) AS device, MAX(country) AS country,
         SUM(type='pageview') AS pv, SUM(type='click') AS cl, SUM(type='pageview' AND path='/signup') AS sp, SUM(type='signup') AS su,
         SUM(type='checkout') AS co, SUM(type='purchase') AS pu, COALESCE(SUM(CASE WHEN type='purchase' THEN value END),0) AS rev
@@ -419,6 +419,8 @@ route('GET', 'admin/analytics', A, async ({ query: q }) => {
     rawQuery(`SELECT path, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM site_events WHERE type='pageview' AND ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY path ORDER BY views DESC LIMIT 10`, [days]),
     rawQuery(`SELECT label, COUNT(*) AS n FROM site_events WHERE type='click' AND label IS NOT NULL AND ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY label ORDER BY n DESC LIMIT 12`, [days]),
     rawQuery(`SELECT sid, SUM(type='pageview') AS pv, SUM(type='click') AS cl FROM site_events WHERE ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY sid LIMIT 100000`, [days]),
+    rawQuery(`SELECT label, COUNT(DISTINCT sid) AS n FROM site_events WHERE type IN ('scroll','time') AND path='/' AND label IS NOT NULL AND ts >= DATE_SUB(NOW(), INTERVAL $1 DAY) GROUP BY label`, [days]),
+    rawQuery(`SELECT COUNT(DISTINCT sid) AS n FROM site_events WHERE type='pageview' AND path='/' AND ts >= DATE_SUB(NOW(), INTERVAL $1 DAY)`, [days]),
   ])
   const n = (v) => Number(v) || 0
   const channels = new Map(), campaigns = new Map(), devices = new Map(), countries = new Map()
@@ -442,6 +444,7 @@ route('GET', 'admin/analytics', A, async ({ query: q }) => {
       conversion: funnel.visitors ? (funnel.signedUp / funnel.visitors) * 100 : 0, bounceRate: sessions ? (bounced / sessions) * 100 : 0 },
     funnel, daily: daily.rows.map((r) => ({ d: r.d, visitors: n(r.visitors), pageviews: n(r.pageviews), clicks: n(r.clicks), signups: n(r.signups), purchases: n(r.purchases) })),
     channels: top(channels), campaigns: top(campaigns), devices: top(devices), countries: top(countries),
+    depth: { sessions: n(homeSessions.rows[0]?.n), rows: depthRows.rows.map((r) => ({ label: r.label, n: n(r.n) })) },
     pages: pages.rows.map((r) => ({ path: r.path, views: n(r.views), visitors: n(r.visitors) })), clicks: clicks.rows.map((r) => ({ label: r.label, n: n(r.n) })),
   }
 })
